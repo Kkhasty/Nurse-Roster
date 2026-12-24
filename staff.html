@@ -338,9 +338,11 @@
             </div>
 
             <div class="field">
-              <label for="department">Department</label>
-              <input id="department" placeholder="e.g. Emergency Unit">
-            </div>
+  <label for="department">Department</label>
+  <select id="department">
+    <option value="">Select department</option>
+  </select>
+</div>
 
             <div class="field">
               <label for="employmentType">Employment type</label>
@@ -427,6 +429,7 @@
   let currentFacilityId = null;
   let staffRecords = [];
   let editingStaffId = null;
+  let departments = [];
 
   const form = document.getElementById("staffForm");
   const formMessage = document.getElementById("formMessage");
@@ -461,12 +464,16 @@
       .includes(membership.role)) {
       document.getElementById("directoryMessage").textContent =
         "You do not have permission to manage staff records.";
+
       form.querySelectorAll("input, select, button[type=submit]")
         .forEach(element => element.disabled = true);
+
       return;
     }
 
     currentFacilityId = membership.facility_id;
+
+    await loadDepartments();
 
     const { data: facility, error: facilityError } =
       await supabaseClient
@@ -484,6 +491,48 @@
     document.getElementById("facilityName").textContent = facility.name;
 
     await loadStaff();
+  }
+
+  async function loadDepartments() {
+    const departmentSelect = document.getElementById("department");
+
+    departmentSelect.innerHTML =
+      '<option value="">Loading departments...</option>';
+
+    const { data, error } = await supabaseClient
+      .from("departments")
+      .select("id, name")
+      .eq("facility_id", currentFacilityId)
+      .order("name");
+
+    if (error) {
+      departmentSelect.innerHTML =
+        '<option value="">Unable to load departments</option>';
+
+      document.getElementById("directoryMessage").textContent =
+        "Unable to load departments: " + error.message;
+
+      return;
+    }
+
+    departments = data || [];
+
+    departmentSelect.innerHTML =
+      '<option value="">Select department</option>';
+
+    departments.forEach(department => {
+      const option = document.createElement("option");
+
+      option.value = department.name;
+      option.textContent = department.name;
+
+      departmentSelect.appendChild(option);
+    });
+
+    if (departments.length === 0) {
+      departmentSelect.innerHTML =
+        '<option value="">No departments available</option>';
+    }
   }
 
   async function loadStaff() {
@@ -504,6 +553,7 @@
 
       document.getElementById("directoryMessage").textContent =
         error.message;
+
       return;
     }
 
@@ -517,6 +567,7 @@
     if (!records.length) {
       tbody.innerHTML =
         '<tr><td colspan="7" class="empty">No staff records found. Register your first staff member above.</td></tr>';
+
       return;
     }
 
@@ -582,7 +633,7 @@
       email: document.getElementById("email").value.trim() || null,
       phone: document.getElementById("phone").value.trim() || null,
       designation: document.getElementById("designation").value.trim() || null,
-      department: document.getElementById("department").value.trim() || null,
+      department: document.getElementById("department").value || null,
       employment_type: document.getElementById("employmentType").value || null,
       status: document.getElementById("staffStatus").value
     };
@@ -590,16 +641,20 @@
     if (!staffData.staff_id || !staffData.full_name) {
       formMessage.textContent =
         "Please enter the staff ID and full name.";
+
       saveBtn.disabled = false;
       saveBtn.textContent = editingStaffId
         ? "Update staff member"
         : "Save staff member";
+
       return;
     }
 
+    const wasEditing = Boolean(editingStaffId);
+
     let result;
 
-    if (editingStaffId) {
+    if (wasEditing) {
       result = await supabaseClient
         .from("nurses")
         .update(staffData)
@@ -612,11 +667,12 @@
     }
 
     if (result.error) {
+      formMessage.style.color = "#b45309";
       formMessage.textContent =
         "Unable to save staff record: " + result.error.message;
     } else {
       formMessage.style.color = "#087f70";
-      formMessage.textContent = editingStaffId
+      formMessage.textContent = wasEditing
         ? "Staff record updated successfully."
         : "Staff member registered successfully.";
 
@@ -625,9 +681,7 @@
     }
 
     saveBtn.disabled = false;
-    saveBtn.textContent = editingStaffId
-      ? "Update staff member"
-      : "Save staff member";
+    saveBtn.textContent = "Save staff member";
   });
 
   function editStaff(id) {
@@ -642,10 +696,15 @@
     document.getElementById("email").value = staff.email || "";
     document.getElementById("phone").value = staff.phone || "";
     document.getElementById("designation").value = staff.designation || "";
-    document.getElementById("department").value = staff.department || "";
+
+    document.getElementById("department").value =
+      staff.department || "";
+
     document.getElementById("employmentType").value =
       staff.employment_type || "";
-    document.getElementById("staffStatus").value = staff.status || "active";
+
+    document.getElementById("staffStatus").value =
+      staff.status || "active";
 
     document.getElementById("formTitle").textContent =
       "Edit staff member";
@@ -669,32 +728,36 @@
     formMessage.style.color = "#087f70";
   }
 
-  document.getElementById("cancelBtn").addEventListener("click", resetForm);
+  document.getElementById("cancelBtn")
+    .addEventListener("click", resetForm);
 
-  document.getElementById("searchInput").addEventListener("input", event => {
-    const query = event.target.value.trim().toLowerCase();
+  document.getElementById("searchInput")
+    .addEventListener("input", event => {
+      const query = event.target.value.trim().toLowerCase();
 
-    const filtered = staffRecords.filter(staff =>
-      (staff.full_name || "").toLowerCase().includes(query) ||
-      (staff.staff_id || "").toLowerCase().includes(query)
-    );
+      const filtered = staffRecords.filter(staff =>
+        (staff.full_name || "").toLowerCase().includes(query) ||
+        (staff.staff_id || "").toLowerCase().includes(query)
+      );
 
-    renderStaff(filtered);
-  });
+      renderStaff(filtered);
+    });
 
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
+  document.getElementById("logoutBtn")
+    .addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
 
-    if (error) {
-      alert("Unable to sign out. Please try again.");
-      return;
-    }
+      if (error) {
+        alert("Unable to sign out. Please try again.");
+        return;
+      }
 
-    window.location.href = "login.html";
-  });
+      window.location.href = "login.html";
+    });
 
   initializeStaffPage();
 </script>
+
 
 </body>
 </html>
