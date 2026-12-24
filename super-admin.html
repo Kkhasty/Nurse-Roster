@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Administrator | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #243447;
+      font-family: Arial, sans-serif;
+    }
+
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+    }
+
+    .nav-item.active {
+      border-left: 3px solid #39c6b0;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 35px;
+      gap: 15px;
+    }
+
+    .topbar-title { font-size: 15px; font-weight: 600; }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: 27px; }
+    .subtitle { color: #718096; font-size: 14px; }
+
+    .badge {
+      background: #e0f4f0;
+      color: #087f70;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card, .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .stat-label {
+      color: #718096;
+      font-size: 13px;
+      margin-bottom: 13px;
+    }
+
+    .stat-value {
+      font-size: 29px;
+      font-weight: bold;
+      color: #142b43;
+    }
+
+    .stat-note {
+      font-size: 12px;
+      color: #8996a5;
+      margin-top: 8px;
+    }
+
+    .panel { margin-bottom: 25px; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .panel-header h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    td { color: #34495e; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #edf2f7;
+      color: #526174;
+    }
+
+    .status.active {
+      background: #e0f4f0;
+      color: #087f70;
+    }
+
+    .status.trial {
+      background: #fff4d8;
+      color: #946200;
+    }
+
+    .status.expired {
+      background: #fde8e8;
+      color: #b42318;
+    }
+
+    .message {
+      padding: 14px;
+      border-radius: 7px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #718096;
+    }
+
+    .error {
+      color: #b42318;
+      background: #fde8e8;
+      padding: 15px;
+      border-radius: 7px;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .refresh-btn {
+      background: #142b43;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover { background: #24445f; }
+
+    .access-denied {
+      max-width: 600px;
+      margin: 100px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #e8edf2;
+    }
+
+    .access-denied h2 { color: #b42318; }
+
+    @media (max-width: 950px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 750px) {
+      .app-layout { display: block; }
+      .sidebar { width: 100%; padding: 17px; }
+      .brand { margin: 0 0 15px 5px; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-item { padding: 9px; margin: 0; }
+      .topbar { padding: 12px 18px; min-height: 65px; }
+      .content { padding: 24px 18px; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="loadingScreen" class="loading">
+  <h2>Verifying administrator access...</h2>
+  <p>Please wait.</p>
+</div>
+
+<div id="accessDenied" class="access-denied" style="display:none;">
+  <h2>Access denied</h2>
+  <p>Your account is not authorized to access the NurseRoster platform administration area.</p>
+  <button class="refresh-btn" onclick="window.location.href='login.html'">
+    Return to login
+  </button>
+</div>
+
+<div id="adminApp" class="app-layout" style="display:none;">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <nav>
+      <div class="nav-label">PLATFORM</div>
+      <a href="#overview" class="nav-item active">Platform overview</a>
+      <a href="#facilities" class="nav-item">Healthcare facilities</a>
+      <a href="#subscriptions" class="nav-item">Subscriptions</a>
+      <a href="#payments" class="nav-item">Payments</a>
+
+      <div class="nav-label">ADMINISTRATION</div>
+      <a href="#accounts" class="nav-item">Platform administrators</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster Platform Administration<br>
+      Secure administrator access
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-title">Platform Administration</div>
+
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">A</div>
+        <span id="userEmail">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <section id="overview">
+        <div class="page-heading">
+          <div>
+            <h1>Platform Overview</h1>
+            <div class="subtitle">Monitor and manage the NurseRoster platform.</div>
+          </div>
+          <span class="badge">Platform Administrator</span>
+        </div>
+
+        <div id="dashboardError"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Facilities</div>
+            <div class="stat-value" id="totalFacilities">—</div>
+            <div class="stat-note">Registered healthcare facilities</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Registered Nurses</div>
+            <div class="stat-value" id="totalNurses">—</div>
+            <div class="stat-note">Staff records across facilities</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Active Subscriptions</div>
+            <div class="stat-value" id="activeSubscriptions">—</div>
+            <div class="stat-note">Facilities with active subscriptions</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Total Payments</div>
+            <div class="stat-value" id="totalPayments">—</div>
+            <div class="stat-note">Successful payment records</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="facilities" class="panel">
+        <div class="panel-header">
+          <h2>Healthcare Facilities</h2>
+          <button class="refresh-btn" onclick="loadPlatformData()">Refresh data</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Type</th>
+                <th>Email</th>
+                <th>Subscription</th>
+                <th>Registered</th>
+              </tr>
+            </thead>
+            <tbody id="facilitiesTable">
+              <tr><td colspan="5">Loading facilities...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="subscriptions" class="panel">
+        <div class="panel-header">
+          <h2>Subscription Monitoring</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Plan</th>
+                <th>Billing Cycle</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Renewal Date</th>
+              </tr>
+            </thead>
+            <tbody id="subscriptionsTable">
+              <tr><td colspan="6">Loading subscriptions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="payments" class="panel">
+        <div class="panel-header">
+          <h2>Payment Monitoring</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment Reference</th>
+                <th>Facility ID</th>
+                <th>Amount</th>
+                <th>Currency</th>
+                <th>Status</th>
+                <th>Payment Date</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTable">
+              <tr><td colspan="6">Loading payments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="accounts" class="panel">
+        <div class="panel-header">
+          <h2>Platform Administrators</h2>
+        </div>
+
+        <div class="message">
+          This section displays platform administrator accounts. Access permissions are managed separately from facility administrator roles.
+        </div>
+
+        <div class="table-wrap" style="margin-top:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Administrator Email</th>
+                <th>Account ID</th>
+                <th>Access Granted</th>
+              </tr>
+            </thead>
+            <tbody id="adminsTable">
+              <tr><td colspan="3">Loading administrator accounts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  const loadingScreen = document.getElementById("loadingScreen");
+  const accessDenied = document.getElementById("accessDenied");
+  const adminApp = document.getElementById("adminApp");
+
+  let currentUser = null;
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+  }
+
+  function statusClass(status) {
+    const value = String(status || "").toLowerCase();
+    if (value === "active" || value === "successful") return "active";
+    if (value === "trial") return "trial";
+    if (value === "expired" || value === "cancelled" || value === "failed") return "expired";
+    return "";
+  }
+
+  function showError(message) {
+    document.getElementById("dashboardError").innerHTML =
+      `<div class="error">${escapeHTML(message)}</div>`;
+  }
+
+  async function verifyPlatformAdmin() {
+    try {
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !userData.user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = userData.user;
+
+      const { data: adminRecord, error: adminError } =
+        await supabaseClient
+          .from("platform_admins")
+          .select("user_id")
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+
+      if (adminError) throw adminError;
+
+      if (!adminRecord) {
+        await supabaseClient.auth.signOut();
+        loadingScreen.style.display = "none";
+        accessDenied.style.display = "block";
+        return;
+      }
+
+      document.getElementById("userEmail").textContent = currentUser.email;
+      document.getElementById("userAvatar").textContent =
+        (currentUser.email || "A").charAt(0).toUpperCase();
+
+      loadingScreen.style.display = "none";
+      adminApp.style.display = "flex";
+
+      await loadPlatformData();
+
+    } catch (error) {
+      console.error("Platform administrator verification failed:", error);
+      loadingScreen.style.display = "none";
+      showError(error.message || "Unable to verify administrator access.");
+      adminApp.style.display = "flex";
+    }
+  }
+
+  async function loadPlatformData() {
+    const facilitiesBody = document.getElementById("facilitiesTable");
+    const subscriptionsBody = document.getElementById("subscriptionsTable");
+    const paymentsBody = document.getElementById("paymentsTable");
+    const adminsBody = document.getElementById("adminsTable");
+
+    try {
+      document.getElementById("dashboardError").innerHTML = "";
+
+      const [
+        facilitiesResult,
+        nursesResult,
+        subscriptionsResult,
+        paymentsResult,
+        adminsResult
+      ] = await Promise.all([
+        supabaseClient.from("facilities")
+          .select("id,name,facility_type,email,subscription_status,created_at")
+          .order("created_at", { ascending: false }),
+
+        supabaseClient.from("nurses")
+          .select("id", { count: "exact", head: true }),
+
+        supabaseClient.from("subscriptions")
+          .select("id,facility_id,plan_name,billing_cycle,amount,currency,status,renewal_date"),
+
+        supabaseClient.from("payments")
+          .select("id,facility_id,payment_reference,amount,currency,status,paid_at")
+          .order("created_at", { ascending: false })
+          .limit(100),
+
+        supabaseClient.from("platform_admins")
+          .select("user_id,created_at")
+          .order("created_at", { ascending: false })
+      ]);
+
+      const results = [
+        facilitiesResult,
+        nursesResult,
+        subscriptionsResult,
+        paymentsResult,
+        adminsResult
+      ];
+
+      const failed = results.find(result => result.error);
+      if (failed) throw failed.error;
+
+      const facilities = facilitiesResult.data || [];
+      const subscriptions = subscriptionsResult.data || [];
+      const payments = paymentsResult.data || [];
+      const admins = adminsResult.data || [];
+
+      document.getElementById("totalFacilities").textContent = facilities.length;
+      document.getElementById("totalNurses").textContent =
+        nursesResult.count ?? "—";
+
+      document.getElementById("activeSubscriptions").textContent =
+        subscriptions.filter(item => item.status === "active").length;
+
+      document.getElementById("totalPayments").textContent =
+        payments.filter(item => item.status === "successful").length;
+
+      const facilityMap = new Map(
+        facilities.map(item => [item.id, item.name])
+      );
+
+      facilitiesBody.innerHTML = facilities.length
+        ? facilities.map(item => `
+            <tr>
+              <td>${escapeHTML(item.name)}</td>
+              <td>${escapeHTML(item.facility_type || "—")}</td>
+              <td>${escapeHTML(item.email || "—")}</td>
+              <td><span class="status ${statusClass(item.subscription_status)}">${escapeHTML(item.subscription_status || "Unknown")}</span></td>
+              <td>${formatDate(item.created_at)}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="5">No facilities registered yet.</td></tr>';
+
+      subscriptionsBody.innerHTML = subscriptions.length
+        ? subscriptions.map(item => `
+            <tr>
+              <td>${escapeHTML(facilityMap.get(item.facility_id) || item.facility_id)}</td>
+              <td>${escapeHTML(item.plan_name || "—")}</td>
+              <td>${escapeHTML(item.billing_cycle || "—")}</td>
+              <td>${escapeHTML(item.currency || "GHS")} ${Number(item.amount || 0).toFixed(2)}</td>
+              <td><span class="status ${statusClass(item.status)}">${escapeHTML(item.status || "Unknown")}</span></td>
+              <td>${formatDate(item.renewal_date)}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="6">No subscriptions found.</td></tr>';
+
+      paymentsBody.innerHTML = payments.length
+        ? payments.map(item => `
+            <tr>
+              <td>${escapeHTML(item.payment_reference)}</td>
+              <td>${escapeHTML(facilityMap.get(item.facility_id) || item.facility_id)}</td>
+              <td>${Number(item.amount || 0).toFixed(2)}</td>
+              <td>${escapeHTML(item.currency || "GHS")}</td>
+              <td><span class="status ${statusClass(item.status)}">${escapeHTML(item.status || "Unknown")}</span></td>
+              <td>${formatDate(item.paid_at)}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="6">No payments found.</td></tr>';
+
+      const adminIds = admins.map(item => item.user_id);
+      const emailMap = new Map();
+
+      if (adminIds.length) {
+        const { data: users, error: usersError } =
+          await supabaseClient.rpc("get_platform_admin_emails");
+
+        if (!usersError && users) {
+          users.forEach(item => emailMap.set(item.user_id, item.email));
+        }
+      }
+
+      adminsBody.innerHTML = admins.length
+        ? admins.map(item => `
+            <tr>
+              <td>${escapeHTML(emailMap.get(item.user_id) || "Email unavailable")}</td>
+              <td>${escapeHTML(item.user_id)}</td>
+              <td>${formatDate(item.created_at)}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="3">No platform administrators found.</td></tr>';
+
+    } catch (error) {
+      console.error("Platform data loading failed:", error);
+      showError(
+        "Some platform data could not be loaded. Check database permissions and try refreshing. " +
+        (error.message || "")
+      );
+
+      facilitiesBody.innerHTML = '<tr><td colspan="5">Unable to load facilities.</td></tr>';
+      subscriptionsBody.innerHTML = '<tr><td colspan="6">Unable to load subscriptions.</td></tr>';
+      paymentsBody.innerHTML = '<tr><td colspan="6">Unable to load payments.</td></tr>';
+      adminsBody.innerHTML = '<tr><td colspan="3">Unable to load administrator accounts.</td></tr>';
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  verifyPlatformAdmin();
+</script>
+
+</body>
+</html>
