@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo">NurseRoster</a>
+      <button id="logoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 50px; padding-bottom: 50px;">
+    <p>FACILITY MANAGEMENT</p>
+    <h1 id="welcomeHeading">Loading your dashboard...</h1>
+    <p id="facilityDetails">Please wait while we retrieve your facility information.</p>
+
+    <section style="margin-top: 35px;">
+      <h2>Dashboard overview</h2>
+      <p>Your facility workspace is ready.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+        <div class="feature-card">
+          <h3>Staff</h3>
+          <p>Manage nurses and staff records.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Departments</h3>
+          <p>Organise departments and wards.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Duty Rosters</h3>
+          <p>Create and manage duty schedules.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Leave Management</h3>
+          <p>Review and manage leave requests.</p>
+        </div>
+      </div>
+    </section>
+
+    <p id="statusMessage" style="margin-top: 25px;"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    async function loadDashboard() {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) {
+        document.getElementById("statusMessage").textContent =
+          "Unable to load your facility membership. Please try again.";
+        return;
+      }
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      const membership = memberships[0];
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name, facility_type, subscription_status")
+          .eq("id", membership.facility_id)
+          .single();
+
+      if (facilityError || !facility) {
+        document.getElementById("statusMessage").textContent =
+          "Unable to retrieve your facility details.";
+        return;
+      }
+
+      document.getElementById("welcomeHeading").textContent =
+        "Welcome to " + facility.name;
+
+      document.getElementById("facilityDetails").textContent =
+        (facility.facility_type || "Healthcare facility") +
+        " | Role: " + membership.role.replaceAll("_", " ");
+
+      document.getElementById("statusMessage").textContent =
+        "Subscription status: " + facility.subscription_status;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Unable to sign out. Please try again.");
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+
+    loadDashboard();
+  </script>
+
+</body>
+</html>
