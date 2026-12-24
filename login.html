@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | NurseRoster</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f7fa;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 38px;
+            border-radius: 12px;
+            box-shadow: 0 8px 35px rgba(20, 40, 70, 0.08);
+        }
+
+        .brand {
+            color: #12304a;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        .brand span {
+            color: #12a69a;
+        }
+
+        h1 {
+            color: #12304a;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #687789;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #26384a;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d6dee7;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #12a69a;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #12304a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1b4968;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 24px;
+            color: #687789;
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        .links a {
+            color: #078f86;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <div class="brand">Nurse<span>Roster</span></div>
+
+        <h1>Welcome back</h1>
+
+        <p class="subtitle">
+            Sign in to manage your nursing workforce and duty schedules.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email address"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="loginButton">
+                Sign in
+            </button>
+
+            <div id="message" role="status" aria-live="polite"></div>
+
+        </form>
+
+        <div class="links">
+            <a href="register.html">Create an account</a>
+            <br>
+            <a href="index.html">Back to homepage</a>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <script>
+        const form = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            message.textContent = "";
+            message.style.color = "#c0392b";
+
+            button.disabled = true;
+            button.textContent = "Signing in...";
+
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                message.style.color = "#087f5b";
+                message.textContent = "Login successful. Redirecting...";
+
+                window.location.href = "setup-facility.html";
+
+            } catch (error) {
+                message.textContent =
+                    error.message || "Unable to sign in. Please try again.";
+
+                button.disabled = false;
+                button.textContent = "Sign in";
+            }
+        });
+    </script>
+
+</body>
+</html>
