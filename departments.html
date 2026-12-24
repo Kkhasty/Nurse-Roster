@@ -30,6 +30,7 @@
     .brand {
       font-size: 23px;
       font-weight: 700;
+      letter-spacing: -0.5px;
       margin: 0 0 40px 8px;
     }
 
@@ -51,6 +52,11 @@
       color: #d5e0ea;
       font-size: 14px;
       text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: #24445f;
+      color: white;
     }
 
     .nav-item.active {
@@ -76,13 +82,14 @@
     .main-area { flex: 1; min-width: 0; }
 
     .topbar {
-      height: 76px;
+      min-height: 76px;
       background: white;
       border-bottom: 1px solid #e8edf2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 35px;
+      padding: 12px 35px;
+      gap: 15px;
     }
 
     .topbar-title { font-size: 15px; font-weight: 600; }
@@ -102,6 +109,8 @@
       border-radius: 6px;
       cursor: pointer;
     }
+
+    .logout-btn:hover { background: #f5f7fa; }
 
     .content {
       padding: 35px;
@@ -144,6 +153,7 @@
       border-radius: 10px;
       padding: 24px;
       margin-bottom: 20px;
+      min-width: 0;
     }
 
     .panel h2 {
@@ -204,6 +214,11 @@
 
     .primary-btn:hover { background: #06695d; }
 
+    .primary-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
     .secondary-btn {
       background: #edf2f6;
       color: #34495e;
@@ -249,6 +264,8 @@
       flex-shrink: 0;
     }
 
+    .edit-btn:hover { background: #f0faf7; }
+
     .empty-state {
       color: #8793a1;
       font-size: 13px;
@@ -279,7 +296,7 @@
       .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
       .nav-label, .sidebar-bottom { display: none; }
       .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 0 18px; height: 65px; }
+      .topbar { padding: 12px 18px; }
       .content { padding: 24px 18px; }
     }
   </style>
@@ -294,19 +311,23 @@
 
     <nav>
       <div class="nav-label">WORKSPACE</div>
+
       <a href="dashboard.html" class="nav-item">Dashboard</a>
       <a href="staff.html" class="nav-item">Staff management</a>
       <a href="departments.html" class="nav-item active">Departments & wards</a>
-     <a href="shifts.html" class="nav-item">Shift management</a>
-<a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-      <span class="nav-item disabled">Duty rosters</span>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
       <span class="nav-item disabled">Leave management</span>
 
       <div class="nav-label">ADMINISTRATION</div>
       <span class="nav-item disabled">Reports</span>
       <span class="nav-item disabled">Notifications</span>
       <span class="nav-item disabled">Subscription & billing</span>
+
+      <div class="nav-label">ACCOUNT</div>
+      <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
     </nav>
 
     <div class="sidebar-bottom">
@@ -322,7 +343,6 @@
 
       <div class="user-area">
         <span id="userName">Administrator</span>
-        <button class="logout-btn" id="logoutBtn">Sign out</button>
       </div>
     </header>
 
@@ -334,7 +354,7 @@
         <p>Organise your facility's departments and wards in one place.</p>
       </section>
 
-      <div id="statusMessage" class="status-message"></div>
+      <div id="statusMessage" class="status-message" role="status"></div>
 
       <section class="workspace">
 
@@ -349,18 +369,21 @@
               <div class="form-group">
                 <label for="departmentName">Department name</label>
                 <input type="text" id="departmentName"
+                  maxlength="150"
                   placeholder="e.g. Emergency Department" required>
               </div>
 
               <div class="form-group">
                 <label for="departmentDescription">Description</label>
                 <textarea id="departmentDescription"
+                  maxlength="1000"
                   placeholder="Brief description (optional)"></textarea>
               </div>
 
               <button type="submit" class="primary-btn" id="departmentSubmit">
                 Save department
               </button>
+
               <button type="button" class="secondary-btn"
                 id="cancelDepartmentEdit" hidden>Cancel edit</button>
             </form>
@@ -388,6 +411,7 @@
               <div class="form-group">
                 <label for="wardName">Ward name</label>
                 <input type="text" id="wardName"
+                  maxlength="150"
                   placeholder="e.g. Children's Ward" required>
               </div>
 
@@ -401,12 +425,14 @@
               <div class="form-group">
                 <label for="wardDescription">Description</label>
                 <textarea id="wardDescription"
+                  maxlength="1000"
                   placeholder="Brief description (optional)"></textarea>
               </div>
 
               <button type="submit" class="primary-btn" id="wardSubmit">
                 Save ward
               </button>
+
               <button type="button" class="secondary-btn"
                 id="cancelWardEdit" hidden>Cancel edit</button>
             </form>
@@ -440,6 +466,7 @@
   let currentFacilityId = null;
   let currentRole = null;
   let departments = [];
+  let wards = [];
   let editingDepartmentId = null;
   let editingWardId = null;
 
@@ -469,44 +496,58 @@
   }
 
   async function loadPage() {
-    const { data: { user }, error: userError } =
-      await supabaseClient.auth.getUser();
+    try {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-      window.location.href = "login.html";
-      return;
-    }
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
 
-    document.getElementById("userName").textContent =
-      user.user_metadata?.full_name ||
-      user.email ||
-      "Administrator";
+      document.getElementById("userName").textContent =
+        user.user_metadata?.full_name ||
+        user.email ||
+        "Administrator";
 
-    const { data: memberships, error: membershipError } =
-      await supabaseClient
-        .from("facility_members")
-        .select("facility_id, role")
-        .eq("user_id", user.id);
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
 
-    if (membershipError || !memberships || memberships.length === 0) {
-      showMessage("Unable to find your facility membership.", true);
-      return;
-    }
+      if (membershipError) throw membershipError;
 
-    currentFacilityId = memberships[0].facility_id;
-    currentRole = memberships[0].role;
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
 
-    if (!isManagement()) {
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      if (!isManagement()) {
+        showMessage(
+          "You have view-only access. Facility management permissions are required to make changes."
+        );
+
+        document.querySelectorAll(
+          "#departmentForm input, #departmentForm textarea, #departmentForm button, #wardForm input, #wardForm textarea, #wardForm select, #wardForm button"
+        ).forEach(element => {
+          element.disabled = true;
+        });
+      }
+
+      await loadDepartments();
+      await loadWards();
+
+    } catch (error) {
+      console.error("Departments page initialization error:", error);
       showMessage(
-        "You have view-only access. Facility management permissions are required to make changes."
+        "Unable to load the page: " + error.message,
+        true
       );
-
-      document.querySelectorAll("#departmentForm input, #departmentForm textarea, #departmentForm button, #wardForm input, #wardForm textarea, #wardForm select, #wardForm button")
-        .forEach(element => element.disabled = true);
     }
-
-    await loadDepartments();
-    await loadWards();
   }
 
   async function loadDepartments() {
@@ -516,10 +557,7 @@
       .eq("facility_id", currentFacilityId)
       .order("name");
 
-    if (error) {
-      showMessage("Unable to load departments: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
     departments = data || [];
 
@@ -534,8 +572,9 @@
             <strong>${escapeHTML(department.name)}</strong>
             <small>${escapeHTML(department.description || "No description provided")}</small>
           </div>
+
           ${isManagement() ? `
-            <button class="edit-btn"
+            <button type="button" class="edit-btn"
               data-edit-department="${escapeHTML(department.id)}">
               Edit
             </button>
@@ -567,12 +606,14 @@
       .eq("facility_id", currentFacilityId)
       .order("name");
 
-    if (error) {
-      showMessage("Unable to load wards: " + error.message, true);
-      return;
-    }
+    if (error) throw error;
 
-    const wards = data || [];
+    wards = data || [];
+
+    renderWards();
+  }
+
+  function renderWards() {
     const list = document.getElementById("wardList");
 
     if (wards.length === 0) {
@@ -595,8 +636,9 @@
               ${escapeHTML(ward.description || "No description provided")}
             </small>
           </div>
+
           ${isManagement() ? `
-            <button class="edit-btn"
+            <button type="button" class="edit-btn"
               data-edit-ward="${escapeHTML(ward.id)}">
               Edit
             </button>
@@ -604,8 +646,6 @@
         </div>
       `;
     }).join("");
-
-    window.loadedWards = wards;
   }
 
   document.getElementById("departmentForm")
@@ -630,34 +670,55 @@
       };
 
       const button = document.getElementById("departmentSubmit");
+      const wasEditing = Boolean(editingDepartmentId);
       button.disabled = true;
 
-      let result;
+      try {
+        let result;
 
-      if (editingDepartmentId) {
-        result = await supabaseClient
-          .from("departments")
-          .update(departmentData)
-          .eq("id", editingDepartmentId)
-          .eq("facility_id", currentFacilityId);
-      } else {
-        result = await supabaseClient
-          .from("departments")
-          .insert(departmentData);
+        if (wasEditing) {
+          result = await supabaseClient
+            .from("departments")
+            .update(departmentData)
+            .eq("id", editingDepartmentId)
+            .eq("facility_id", currentFacilityId)
+            .select();
+        } else {
+          result = await supabaseClient
+            .from("departments")
+            .insert(departmentData)
+            .select();
+        }
+
+        if (result.error) throw result.error;
+
+        if (!result.data || result.data.length === 0) {
+          throw new Error("The department was not saved.");
+        }
+
+        resetDepartmentForm();
+
+        await loadDepartments();
+        await loadWards();
+
+        showMessage(
+          wasEditing
+            ? "Department updated successfully."
+            : "Department created successfully."
+        );
+
+      } catch (error) {
+        console.error("Department save error:", error);
+        showMessage(
+          error.code === "23505"
+            ? "A department with this name already exists in your facility."
+            : "Unable to save department: " + error.message,
+          true
+        );
+
+      } finally {
+        button.disabled = false;
       }
-
-      button.disabled = false;
-
-      if (result.error) {
-        showMessage("Unable to save department: " + result.error.message, true);
-        return;
-      }
-
-      resetDepartmentForm();
-      await loadDepartments();
-      await loadWards();
-
-      showMessage("Department saved successfully.");
     });
 
   document.getElementById("wardForm")
@@ -685,38 +746,60 @@
       };
 
       const button = document.getElementById("wardSubmit");
+      const wasEditing = Boolean(editingWardId);
       button.disabled = true;
 
-      let result;
+      try {
+        let result;
 
-      if (editingWardId) {
-        result = await supabaseClient
-          .from("wards")
-          .update(wardData)
-          .eq("id", editingWardId)
-          .eq("facility_id", currentFacilityId);
-      } else {
-        result = await supabaseClient
-          .from("wards")
-          .insert(wardData);
+        if (wasEditing) {
+          result = await supabaseClient
+            .from("wards")
+            .update(wardData)
+            .eq("id", editingWardId)
+            .eq("facility_id", currentFacilityId)
+            .select();
+        } else {
+          result = await supabaseClient
+            .from("wards")
+            .insert(wardData)
+            .select();
+        }
+
+        if (result.error) throw result.error;
+
+        if (!result.data || result.data.length === 0) {
+          throw new Error("The ward was not saved.");
+        }
+
+        resetWardForm();
+
+        await loadWards();
+
+        showMessage(
+          wasEditing
+            ? "Ward updated successfully."
+            : "Ward created successfully."
+        );
+
+      } catch (error) {
+        console.error("Ward save error:", error);
+        showMessage(
+          error.code === "23505"
+            ? "A ward with this name already exists in your facility."
+            : "Unable to save ward: " + error.message,
+          true
+        );
+
+      } finally {
+        button.disabled = false;
       }
-
-      button.disabled = false;
-
-      if (result.error) {
-        showMessage("Unable to save ward: " + result.error.message, true);
-        return;
-      }
-
-      resetWardForm();
-      await loadWards();
-
-      showMessage("Ward saved successfully.");
     });
 
   document.getElementById("departmentList")
     .addEventListener("click", event => {
       const button = event.target.closest("[data-edit-department]");
+
       if (!button || !isManagement()) return;
 
       const department = departments.find(
@@ -726,14 +809,19 @@
       if (!department) return;
 
       editingDepartmentId = department.id;
-      document.getElementById("departmentName").value = department.name;
+
+      document.getElementById("departmentName").value =
+        department.name;
+
       document.getElementById("departmentDescription").value =
         department.description || "";
 
       document.getElementById("departmentFormTitle").textContent =
         "Edit department";
+
       document.getElementById("departmentSubmit").textContent =
         "Update department";
+
       document.getElementById("cancelDepartmentEdit").hidden = false;
 
       document.getElementById("departmentForm").scrollIntoView({
@@ -744,23 +832,30 @@
   document.getElementById("wardList")
     .addEventListener("click", event => {
       const button = event.target.closest("[data-edit-ward]");
+
       if (!button || !isManagement()) return;
 
-      const ward = (window.loadedWards || []).find(
+      const ward = wards.find(
         item => item.id === button.dataset.editWard
       );
 
       if (!ward) return;
 
       editingWardId = ward.id;
+
       document.getElementById("wardName").value = ward.name;
       document.getElementById("wardDescription").value =
         ward.description || "";
+
       document.getElementById("wardDepartment").value =
         ward.department_id || "";
 
-      document.getElementById("wardFormTitle").textContent = "Edit ward";
-      document.getElementById("wardSubmit").textContent = "Update ward";
+      document.getElementById("wardFormTitle").textContent =
+        "Edit ward";
+
+      document.getElementById("wardSubmit").textContent =
+        "Update ward";
+
       document.getElementById("cancelWardEdit").hidden = false;
 
       document.getElementById("wardForm").scrollIntoView({
@@ -770,19 +865,29 @@
 
   function resetDepartmentForm() {
     editingDepartmentId = null;
+
     document.getElementById("departmentForm").reset();
+
     document.getElementById("departmentFormTitle").textContent =
       "Add department";
+
     document.getElementById("departmentSubmit").textContent =
       "Save department";
+
     document.getElementById("cancelDepartmentEdit").hidden = true;
   }
 
   function resetWardForm() {
     editingWardId = null;
+
     document.getElementById("wardForm").reset();
-    document.getElementById("wardFormTitle").textContent = "Add ward";
-    document.getElementById("wardSubmit").textContent = "Save ward";
+
+    document.getElementById("wardFormTitle").textContent =
+      "Add ward";
+
+    document.getElementById("wardSubmit").textContent =
+      "Save ward";
+
     document.getElementById("cancelWardEdit").hidden = true;
   }
 
@@ -793,15 +898,20 @@
     .addEventListener("click", resetWardForm);
 
   document.getElementById("logoutBtn")
-    .addEventListener("click", async () => {
-      const { error } = await supabaseClient.auth.signOut();
+    .addEventListener("click", async event => {
+      event.preventDefault();
 
-      if (error) {
-        showMessage("Unable to sign out. Please try again.", true);
-        return;
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.href = "login.html";
+
+      } catch (error) {
+        console.error("Sign out error:", error);
+        showMessage("Unable to sign out: " + error.message, true);
       }
-
-      window.location.href = "login.html";
     });
 
   loadPage();
