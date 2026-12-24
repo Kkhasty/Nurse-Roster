@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departments & Wards | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #263445;
+      font-family: Arial, sans-serif;
+    }
+
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+      border-left: 3px solid #39c6b0;
+    }
+
+    .nav-item.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .topbar {
+      height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 35px;
+    }
+
+    .topbar-title { font-size: 15px; font-weight: 600; }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .page-heading { margin-bottom: 28px; }
+
+    .eyebrow {
+      color: #0b9b89;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 0 0 9px;
+      color: #1d3044;
+    }
+
+    .page-heading p {
+      color: #748294;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 17px;
+      color: #263b50;
+      margin: 0 0 8px;
+    }
+
+    .panel-description {
+      color: #8390a0;
+      font-size: 13px;
+      margin: 0 0 22px;
+      line-height: 1.5;
+    }
+
+    .form-group { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #42566a;
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #263445;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #159b8b;
+      box-shadow: 0 0 0 3px rgba(21,155,139,0.10);
+    }
+
+    .primary-btn {
+      background: #087f70;
+      color: white;
+      border: 0;
+      padding: 11px 17px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover { background: #06695d; }
+
+    .secondary-btn {
+      background: #edf2f6;
+      color: #34495e;
+      border: 1px solid #dce3ea;
+      padding: 9px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .list-item {
+      border: 1px solid #e9eef2;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .list-item strong {
+      display: block;
+      color: #30465c;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .list-item small {
+      color: #8793a1;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .edit-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #087f70;
+      border-radius: 5px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      color: #8793a1;
+      font-size: 13px;
+      padding: 18px 0;
+      text-align: center;
+    }
+
+    .status-message {
+      font-size: 13px;
+      margin: 0 0 18px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      color: #98a3af;
+      font-size: 11px;
+      padding: 25px 0 10px;
+    }
+
+    @media (max-width: 950px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 750px) {
+      .app-layout { display: block; }
+      .sidebar { width: 100%; padding: 17px; }
+      .brand { margin: 0 0 15px 5px; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-item { padding: 9px; margin: 0; }
+      .topbar { padding: 0 18px; height: 65px; }
+      .content { padding: 24px 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item active">Departments & wards</a>
+      <span class="nav-item disabled">Shift management</span>
+      <span class="nav-item disabled">Duty rosters</span>
+      <span class="nav-item disabled">Leave management</span>
+
+      <div class="nav-label">ADMINISTRATION</div>
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-title">Departments & wards</div>
+
+      <div class="user-area">
+        <span id="userName">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <section class="page-heading">
+        <div class="eyebrow">FACILITY ORGANISATION</div>
+        <h1>Departments & wards</h1>
+        <p>Organise your facility's departments and wards in one place.</p>
+      </section>
+
+      <div id="statusMessage" class="status-message"></div>
+
+      <section class="workspace">
+
+        <div>
+          <div class="panel">
+            <h2 id="departmentFormTitle">Add department</h2>
+            <p class="panel-description">
+              Create a department within your healthcare facility.
+            </p>
+
+            <form id="departmentForm">
+              <div class="form-group">
+                <label for="departmentName">Department name</label>
+                <input type="text" id="departmentName"
+                  placeholder="e.g. Emergency Department" required>
+              </div>
+
+              <div class="form-group">
+                <label for="departmentDescription">Description</label>
+                <textarea id="departmentDescription"
+                  placeholder="Brief description (optional)"></textarea>
+              </div>
+
+              <button type="submit" class="primary-btn" id="departmentSubmit">
+                Save department
+              </button>
+              <button type="button" class="secondary-btn"
+                id="cancelDepartmentEdit" hidden>Cancel edit</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2>Departments</h2>
+            <p class="panel-description">
+              Departments registered at your facility.
+            </p>
+            <div id="departmentList" class="empty-state">
+              Loading departments...
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h2 id="wardFormTitle">Add ward</h2>
+            <p class="panel-description">
+              Create a ward and assign it to a department.
+            </p>
+
+            <form id="wardForm">
+              <div class="form-group">
+                <label for="wardName">Ward name</label>
+                <input type="text" id="wardName"
+                  placeholder="e.g. Children's Ward" required>
+              </div>
+
+              <div class="form-group">
+                <label for="wardDepartment">Department</label>
+                <select id="wardDepartment">
+                  <option value="">Select a department (optional)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="wardDescription">Description</label>
+                <textarea id="wardDescription"
+                  placeholder="Brief description (optional)"></textarea>
+              </div>
+
+              <button type="submit" class="primary-btn" id="wardSubmit">
+                Save ward
+              </button>
+              <button type="button" class="secondary-btn"
+                id="cancelWardEdit" hidden>Cancel edit</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2>Wards</h2>
+            <p class="panel-description">
+              Wards registered at your facility.
+            </p>
+            <div id="wardList" class="empty-state">
+              Loading wards...
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        © 2026 NurseRoster. Healthcare workforce management.
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentFacilityId = null;
+  let currentRole = null;
+  let departments = [];
+  let editingDepartmentId = null;
+  let editingWardId = null;
+
+  const statusMessage = document.getElementById("statusMessage");
+
+  function showMessage(message, isError = false) {
+    statusMessage.textContent = message;
+    statusMessage.style.color = isError ? "#b45309" : "#087f70";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  function isManagement() {
+    return [
+      "super_admin",
+      "nurse_in_charge",
+      "assistant_in_charge"
+    ].includes(currentRole);
+  }
+
+  async function loadPage() {
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    document.getElementById("userName").textContent =
+      user.user_metadata?.full_name ||
+      user.email ||
+      "Administrator";
+
+    const { data: memberships, error: membershipError } =
+      await supabaseClient
+        .from("facility_members")
+        .select("facility_id, role")
+        .eq("user_id", user.id);
+
+    if (membershipError || !memberships || memberships.length === 0) {
+      showMessage("Unable to find your facility membership.", true);
+      return;
+    }
+
+    currentFacilityId = memberships[0].facility_id;
+    currentRole = memberships[0].role;
+
+    if (!isManagement()) {
+      showMessage(
+        "You have view-only access. Facility management permissions are required to make changes."
+      );
+
+      document.querySelectorAll("#departmentForm input, #departmentForm textarea, #departmentForm button, #wardForm input, #wardForm textarea, #wardForm select, #wardForm button")
+        .forEach(element => element.disabled = true);
+    }
+
+    await loadDepartments();
+    await loadWards();
+  }
+
+  async function loadDepartments() {
+    const { data, error } = await supabaseClient
+      .from("departments")
+      .select("id, name, description")
+      .eq("facility_id", currentFacilityId)
+      .order("name");
+
+    if (error) {
+      showMessage("Unable to load departments: " + error.message, true);
+      return;
+    }
+
+    departments = data || [];
+
+    const list = document.getElementById("departmentList");
+
+    if (departments.length === 0) {
+      list.textContent = "No departments have been added yet.";
+    } else {
+      list.innerHTML = departments.map(department => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHTML(department.name)}</strong>
+            <small>${escapeHTML(department.description || "No description provided")}</small>
+          </div>
+          ${isManagement() ? `
+            <button class="edit-btn"
+              data-edit-department="${escapeHTML(department.id)}">
+              Edit
+            </button>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    const select = document.getElementById("wardDepartment");
+    const previousValue = select.value;
+
+    select.innerHTML =
+      '<option value="">Select a department (optional)</option>' +
+      departments.map(department => `
+        <option value="${escapeHTML(department.id)}">
+          ${escapeHTML(department.name)}
+        </option>
+      `).join("");
+
+    if (departments.some(department => department.id === previousValue)) {
+      select.value = previousValue;
+    }
+  }
+
+  async function loadWards() {
+    const { data, error } = await supabaseClient
+      .from("wards")
+      .select("id, name, description, department_id")
+      .eq("facility_id", currentFacilityId)
+      .order("name");
+
+    if (error) {
+      showMessage("Unable to load wards: " + error.message, true);
+      return;
+    }
+
+    const wards = data || [];
+    const list = document.getElementById("wardList");
+
+    if (wards.length === 0) {
+      list.textContent = "No wards have been added yet.";
+      return;
+    }
+
+    list.innerHTML = wards.map(ward => {
+      const department = departments.find(
+        item => item.id === ward.department_id
+      );
+
+      return `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHTML(ward.name)}</strong>
+            <small>
+              ${escapeHTML(department?.name || "No department assigned")}
+              <br>
+              ${escapeHTML(ward.description || "No description provided")}
+            </small>
+          </div>
+          ${isManagement() ? `
+            <button class="edit-btn"
+              data-edit-ward="${escapeHTML(ward.id)}">
+              Edit
+            </button>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+
+    window.loadedWards = wards;
+  }
+
+  document.getElementById("departmentForm")
+    .addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!isManagement()) return;
+
+      const name = document.getElementById("departmentName").value.trim();
+      const description =
+        document.getElementById("departmentDescription").value.trim();
+
+      if (!name) {
+        showMessage("Please enter a department name.", true);
+        return;
+      }
+
+      const departmentData = {
+        facility_id: currentFacilityId,
+        name,
+        description: description || null
+      };
+
+      const button = document.getElementById("departmentSubmit");
+      button.disabled = true;
+
+      let result;
+
+      if (editingDepartmentId) {
+        result = await supabaseClient
+          .from("departments")
+          .update(departmentData)
+          .eq("id", editingDepartmentId)
+          .eq("facility_id", currentFacilityId);
+      } else {
+        result = await supabaseClient
+          .from("departments")
+          .insert(departmentData);
+      }
+
+      button.disabled = false;
+
+      if (result.error) {
+        showMessage("Unable to save department: " + result.error.message, true);
+        return;
+      }
+
+      resetDepartmentForm();
+      await loadDepartments();
+      await loadWards();
+
+      showMessage("Department saved successfully.");
+    });
+
+  document.getElementById("wardForm")
+    .addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!isManagement()) return;
+
+      const name = document.getElementById("wardName").value.trim();
+      const description =
+        document.getElementById("wardDescription").value.trim();
+      const departmentId =
+        document.getElementById("wardDepartment").value;
+
+      if (!name) {
+        showMessage("Please enter a ward name.", true);
+        return;
+      }
+
+      const wardData = {
+        facility_id: currentFacilityId,
+        name,
+        description: description || null,
+        department_id: departmentId || null
+      };
+
+      const button = document.getElementById("wardSubmit");
+      button.disabled = true;
+
+      let result;
+
+      if (editingWardId) {
+        result = await supabaseClient
+          .from("wards")
+          .update(wardData)
+          .eq("id", editingWardId)
+          .eq("facility_id", currentFacilityId);
+      } else {
+        result = await supabaseClient
+          .from("wards")
+          .insert(wardData);
+      }
+
+      button.disabled = false;
+
+      if (result.error) {
+        showMessage("Unable to save ward: " + result.error.message, true);
+        return;
+      }
+
+      resetWardForm();
+      await loadWards();
+
+      showMessage("Ward saved successfully.");
+    });
+
+  document.getElementById("departmentList")
+    .addEventListener("click", event => {
+      const button = event.target.closest("[data-edit-department]");
+      if (!button || !isManagement()) return;
+
+      const department = departments.find(
+        item => item.id === button.dataset.editDepartment
+      );
+
+      if (!department) return;
+
+      editingDepartmentId = department.id;
+      document.getElementById("departmentName").value = department.name;
+      document.getElementById("departmentDescription").value =
+        department.description || "";
+
+      document.getElementById("departmentFormTitle").textContent =
+        "Edit department";
+      document.getElementById("departmentSubmit").textContent =
+        "Update department";
+      document.getElementById("cancelDepartmentEdit").hidden = false;
+
+      document.getElementById("departmentForm").scrollIntoView({
+        behavior: "smooth"
+      });
+    });
+
+  document.getElementById("wardList")
+    .addEventListener("click", event => {
+      const button = event.target.closest("[data-edit-ward]");
+      if (!button || !isManagement()) return;
+
+      const ward = (window.loadedWards || []).find(
+        item => item.id === button.dataset.editWard
+      );
+
+      if (!ward) return;
+
+      editingWardId = ward.id;
+      document.getElementById("wardName").value = ward.name;
+      document.getElementById("wardDescription").value =
+        ward.description || "";
+      document.getElementById("wardDepartment").value =
+        ward.department_id || "";
+
+      document.getElementById("wardFormTitle").textContent = "Edit ward";
+      document.getElementById("wardSubmit").textContent = "Update ward";
+      document.getElementById("cancelWardEdit").hidden = false;
+
+      document.getElementById("wardForm").scrollIntoView({
+        behavior: "smooth"
+      });
+    });
+
+  function resetDepartmentForm() {
+    editingDepartmentId = null;
+    document.getElementById("departmentForm").reset();
+    document.getElementById("departmentFormTitle").textContent =
+      "Add department";
+    document.getElementById("departmentSubmit").textContent =
+      "Save department";
+    document.getElementById("cancelDepartmentEdit").hidden = true;
+  }
+
+  function resetWardForm() {
+    editingWardId = null;
+    document.getElementById("wardForm").reset();
+    document.getElementById("wardFormTitle").textContent = "Add ward";
+    document.getElementById("wardSubmit").textContent = "Save ward";
+    document.getElementById("cancelWardEdit").hidden = true;
+  }
+
+  document.getElementById("cancelDepartmentEdit")
+    .addEventListener("click", resetDepartmentForm);
+
+  document.getElementById("cancelWardEdit")
+    .addEventListener("click", resetWardForm);
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showMessage("Unable to sign out. Please try again.", true);
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+
+  loadPage();
+</script>
+
+</body>
+</html>
