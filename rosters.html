@@ -12,16 +12,19 @@
 
     body {
       margin: 0;
-      background: #f4f7fb;
-      color: #172b4d;
+      background: #f5f7fa;
+      color: #263445;
       font-family: Arial, sans-serif;
     }
 
-    .layout { display: flex; min-height: 100vh; }
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
 
     .sidebar {
       width: 245px;
-      background: #10243e;
+      background: #142b43;
       color: white;
       padding: 28px 18px;
       flex-shrink: 0;
@@ -30,110 +33,213 @@
     .brand {
       font-size: 23px;
       font-weight: 700;
-      margin-bottom: 35px;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
     }
+
+    .brand span { color: #39c6b0; }
 
     .brand a {
       color: white;
       text-decoration: none;
     }
 
-    .brand span { color: #25c2a0; }
-
     .nav-label {
-      color: #94a8c1;
+      color: #91a3b6;
       font-size: 11px;
-      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1.2px;
       margin: 25px 10px 12px;
     }
 
     .nav-item {
       display: block;
-      padding: 12px;
-      color: #d6e1ee;
-      text-decoration: none;
+      padding: 12px 13px;
+      margin: 5px 0;
       border-radius: 7px;
-      margin-bottom: 5px;
+      color: #d5e0ea;
       font-size: 14px;
+      text-decoration: none;
     }
 
-    .nav-item:hover,
-    .nav-item.active {
-      background: #1e3a59;
+    .nav-item:hover {
+      background: #24445f;
       color: white;
     }
 
-    .nav-item.active { border-left: 3px solid #25c2a0; }
-
-    .nav-item.disabled {
-      opacity: .55;
-      cursor: not-allowed;
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+      border-left: 3px solid #39c6b0;
     }
 
-    .main {
+    .nav-item.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area {
       flex: 1;
-      padding: 30px;
       min-width: 0;
     }
 
     .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 35px;
+      gap: 15px;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #f5f7fa;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .welcome-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 15px;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
       margin-bottom: 30px;
     }
 
-    .topbar h1 { margin: 0 0 7px; font-size: 25px; }
+    .eyebrow {
+      color: #0b9b89;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      margin-bottom: 10px;
+    }
 
-    .muted { color: #718096; font-size: 14px; }
+    .welcome-row h1 {
+      font-size: 27px;
+      margin: 0 0 9px;
+      color: #1d3044;
+    }
 
-    .user-info {
-      color: #50627a;
-      font-size: 13px;
-      text-align: right;
+    .welcome-row p {
+      color: #748294;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .facility-badge {
+      background: #e5f5f1;
+      color: #087f70;
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
-    .stat-card, .panel {
+    .stat-card {
       background: white;
-      border-radius: 11px;
-      padding: 21px;
-      box-shadow: 0 3px 14px rgba(20,45,75,.05);
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 22px;
+      min-height: 125px;
     }
 
     .stat-label {
-      color: #718096;
+      color: #758395;
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 17px;
     }
 
     .stat-number {
-      font-size: 27px;
+      font-size: 22px;
       font-weight: 700;
+      color: #263b50;
     }
 
     .content-grid {
       display: grid;
       grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
-      gap: 22px;
+      gap: 18px;
       align-items: start;
       margin-bottom: 22px;
     }
 
-    .panel h2 { font-size: 18px; margin: 0 0 8px; }
+    .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 23px;
+      min-width: 0;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #263b50;
+    }
 
     .panel-description {
-      color: #718096;
+      color: #8390a0;
       font-size: 13px;
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin: 0 0 20px;
     }
 
     .form-group { margin-bottom: 16px; }
@@ -148,10 +254,10 @@
     input, select, textarea {
       width: 100%;
       padding: 11px 12px;
-      border: 1px solid #dce3ec;
+      border: 1px solid #dce3ea;
       border-radius: 7px;
       font-size: 14px;
-      color: #172b4d;
+      color: #263445;
       background: white;
       font-family: inherit;
     }
@@ -160,8 +266,8 @@
 
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: #20a88c;
-      box-shadow: 0 0 0 3px rgba(32,168,140,.1);
+      border-color: #39c6b0;
+      box-shadow: 0 0 0 3px rgba(57,198,176,.12);
     }
 
     button { font-family: inherit; }
@@ -189,8 +295,8 @@
     .btn-primary:hover { background: #066c60; }
 
     .btn-secondary {
-      background: #e8edf4;
-      color: #33465e;
+      background: #e8edf2;
+      color: #34495e;
     }
 
     .btn-small {
@@ -230,12 +336,12 @@
     th, td {
       text-align: left;
       padding: 14px 12px;
-      border-bottom: 1px solid #edf0f5;
+      border-bottom: 1px solid #edf0f3;
       font-size: 13px;
     }
 
     th {
-      color: #718096;
+      color: #758395;
       font-size: 11px;
       text-transform: uppercase;
       background: #f8fafc;
@@ -283,9 +389,9 @@
     }
 
     .month-controls button {
-      border: 1px solid #dce3ec;
+      border: 1px solid #dce3ea;
       background: white;
-      color: #33465e;
+      color: #34495e;
       border-radius: 7px;
       padding: 9px 12px;
       cursor: pointer;
@@ -299,8 +405,8 @@
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      border-top: 1px solid #e8edf3;
-      border-left: 1px solid #e8edf3;
+      border-top: 1px solid #e8edf2;
+      border-left: 1px solid #e8edf2;
     }
 
     .calendar-heading {
@@ -309,16 +415,16 @@
       text-align: center;
       font-size: 11px;
       font-weight: 700;
-      color: #718096;
-      border-right: 1px solid #e8edf3;
-      border-bottom: 1px solid #e8edf3;
+      color: #758395;
+      border-right: 1px solid #e8edf2;
+      border-bottom: 1px solid #e8edf2;
     }
 
     .calendar-day {
       min-height: 135px;
       padding: 8px;
-      border-right: 1px solid #e8edf3;
-      border-bottom: 1px solid #e8edf3;
+      border-right: 1px solid #e8edf2;
+      border-bottom: 1px solid #e8edf2;
       background: white;
       min-width: 0;
     }
@@ -332,7 +438,7 @@
     }
 
     .assignment {
-      background: #e8f5f2;
+      background: #e5f5f1;
       border-left: 3px solid #087f70;
       padding: 7px;
       border-radius: 5px;
@@ -367,7 +473,7 @@
       margin-top: 4px;
     }
 
-    .add-assignment:hover { background: #e8f5f2; }
+    .add-assignment:hover { background: #e5f5f1; }
 
     .assignment-form-panel { margin-bottom: 22px; }
 
@@ -390,29 +496,55 @@
       margin-bottom: 18px;
     }
 
-    @media(max-width: 950px) {
+    .status-message {
+      color: #b45309;
+      font-size: 13px;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      color: #98a3af;
+      font-size: 11px;
+      padding: 30px 0 10px;
+    }
+
+    @media (max-width: 1050px) {
       .content-grid { grid-template-columns: 1fr; }
     }
 
-    @media(max-width: 750px) {
-      .layout { flex-direction: column; }
+    @media (max-width: 750px) {
+      .app-layout { display: block; }
+
       .sidebar {
         width: 100%;
-        padding: 18px;
+        padding: 17px;
       }
 
-      .brand { margin-bottom: 15px; }
+      .brand { margin: 0 0 15px 5px; }
 
-      .nav-label { margin-top: 17px; }
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
 
-      .main { padding: 18px; }
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
 
       .topbar {
-        align-items: flex-start;
-        flex-direction: column;
+        padding: 12px 18px;
+        min-height: 65px;
       }
 
-      .user-info { text-align: left; }
+      .content { padding: 24px 18px; }
 
       .stats-grid { grid-template-columns: 1fr; }
 
@@ -440,12 +572,17 @@
 
       .month-controls button { padding: 8px; }
     }
+
+    @media (max-width: 480px) {
+      .welcome-row h1 { font-size: 22px; }
+      .user-area { gap: 8px; }
+    }
   </style>
 </head>
 
 <body>
 
-<div class="layout">
+<div class="app-layout">
 
   <aside class="sidebar">
 
@@ -453,257 +590,281 @@
       <a href="dashboard.html">Nurse<span>Roster</span></a>
     </div>
 
-    <div class="nav-label">Workspace</div>
-    <a href="dashboard.html" class="nav-item">Dashboard</a>
-    <a href="staff.html" class="nav-item">Staff management</a>
-    <a href="departments.html" class="nav-item">Departments & wards</a>
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
 
-    <div class="nav-label">Scheduling</div>
-    <a href="shifts.html" class="nav-item">Shift management</a>
-    <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
-    <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-    <a href="rosters.html" class="nav-item active">Duty rosters</a>
-    <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
 
-    <div class="nav-label">Management</div>
-    <a href="#" class="nav-item disabled">Leave management</a>
+      <div class="nav-label">SCHEDULING</div>
 
-    <div class="nav-label">Administration</div>
-    <a href="#" class="nav-item disabled">Reports</a>
-    <a href="#" class="nav-item disabled">Notifications</a>
-    <a href="#" class="nav-item disabled">Subscription & billing</a>
+      <a href="rosters.html" class="nav-item active">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
+      <span class="nav-item disabled">Leave management</span>
 
-    <div class="nav-label">Account</div>
-    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+      <div class="nav-label">ADMINISTRATION</div>
+
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
 
   </aside>
 
-  <main class="main">
+  <main class="main-area">
 
     <header class="topbar">
-      <div>
-        <h1>Duty Rosters</h1>
-        <div class="muted">Create scheduling periods and assign nurses to shifts.</div>
-      </div>
+      <div class="topbar-title">Duty rosters</div>
 
-      <div class="user-info">
-        <div id="facilityName">Loading facility...</div>
-        <div id="userName">Loading user...</div>
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">N</div>
+        <span id="userName">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
       </div>
     </header>
 
-    <section class="stats-grid">
+    <div class="content">
 
-      <div class="stat-card">
-        <div class="stat-label">Total rosters</div>
-        <div class="stat-number" id="totalRosters">0</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">Draft rosters</div>
-        <div class="stat-number" id="draftRosters">0</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">Published rosters</div>
-        <div class="stat-number" id="publishedRosters">0</div>
-      </div>
-
-    </section>
-
-    <div class="content-grid">
-
-      <section class="panel">
-        <h2>Create roster period</h2>
-
-        <div class="panel-description">
-          Define the period that your facility will use for staff scheduling.
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow">SCHEDULING MANAGEMENT</div>
+          <h1 id="welcomeHeading">Duty Rosters</h1>
+          <p id="facilityDetails">Create scheduling periods and assign nurses to shifts.</p>
         </div>
 
-        <div id="formMessage" class="message"></div>
+        <div class="facility-badge" id="facilityBadge">
+          Facility workspace
+        </div>
+      </section>
 
-        <form id="rosterForm">
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-label">Total rosters</div>
+          <div class="stat-number" id="totalRosters">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Draft rosters</div>
+          <div class="stat-number" id="draftRosters">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Published rosters</div>
+          <div class="stat-number" id="publishedRosters">0</div>
+        </div>
+
+      </section>
+
+      <div class="content-grid">
+
+        <section class="panel">
+          <h2>Create roster period</h2>
+
+          <div class="panel-description">
+            Define the period that your facility will use for staff scheduling.
+          </div>
+
+          <div id="formMessage" class="message"></div>
+
+          <form id="rosterForm">
+
+            <div class="form-group">
+              <label for="rosterName">Roster name *</label>
+              <input
+                type="text"
+                id="rosterName"
+                placeholder="e.g. February 2027 Duty Roster"
+                maxlength="120"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="rosterType">Roster period *</label>
+              <select id="rosterType" required>
+                <option value="">Select period</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="custom">Custom period</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="startDate">Start date *</label>
+              <input type="date" id="startDate" required>
+            </div>
+
+            <div class="form-group">
+              <label for="endDate">End date *</label>
+              <input type="date" id="endDate" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="saveBtn">
+              Create roster period
+            </button>
+
+          </form>
+
+          <div class="info-note">
+            New roster periods are created as Drafts. You can prepare and review
+            assignments before submitting a roster for approval.
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Roster periods</h2>
+
+          <div class="panel-description">
+            View all scheduling periods registered for your facility.
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roster name</th>
+                  <th>Start date</th>
+                  <th>End date</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+
+              <tbody id="rosterTableBody">
+                <tr>
+                  <td colspan="5" class="empty">Loading rosters...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <section class="panel calendar-panel">
+
+        <h2 class="section-heading">Roster calendar</h2>
+
+        <div class="panel-description">
+          Select a roster period to view and manage its monthly assignments.
+        </div>
+
+        <div class="selection-row">
+
+          <div>
+            <label for="selectedRoster">Select roster period</label>
+            <select id="selectedRoster">
+              <option value="">Loading roster periods...</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Selected roster status</label>
+            <div id="selectedRosterStatus" class="muted">No roster selected</div>
+          </div>
+
+        </div>
+
+        <div class="calendar-toolbar">
+          <h2 id="calendarMonth">Select a roster</h2>
+
+          <div class="month-controls">
+            <button type="button" id="previousMonth">Previous</button>
+            <button type="button" id="nextMonth">Next</button>
+          </div>
+        </div>
+
+        <div id="calendarMessage" class="message"></div>
+
+        <div class="calendar-grid" id="calendarGrid">
+          <div class="empty" style="grid-column:1/-1">
+            Select a roster period to view its calendar.
+          </div>
+        </div>
+
+        <div class="info-note">
+          Select Add assignment on a calendar date to schedule a nurse.
+          Assignments can only be changed while the roster is in Draft status.
+        </div>
+
+      </section>
+
+      <section class="panel assignment-form-panel" id="assignmentPanel" hidden>
+
+        <h2 id="assignmentFormTitle">Add shift assignment</h2>
+
+        <div class="panel-description">
+          Choose a nurse, date and shift for this roster.
+        </div>
+
+        <div id="assignmentMessage" class="message"></div>
+
+        <form id="assignmentForm">
 
           <div class="form-group">
-            <label for="rosterName">Roster name *</label>
-            <input
-              type="text"
-              id="rosterName"
-              placeholder="e.g. February 2027 Duty Roster"
-              maxlength="120"
-              required
-            >
+            <label for="assignmentDate">Duty date *</label>
+            <input type="date" id="assignmentDate" required>
           </div>
 
           <div class="form-group">
-            <label for="rosterType">Roster period *</label>
-            <select id="rosterType" required>
-              <option value="">Select period</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="custom">Custom period</option>
+            <label for="assignmentNurse">Nurse *</label>
+            <select id="assignmentNurse" required>
+              <option value="">Select nurse</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="startDate">Start date *</label>
-            <input type="date" id="startDate" required>
+            <label for="assignmentShift">Shift *</label>
+            <select id="assignmentShift" required>
+              <option value="">Select shift</option>
+            </select>
           </div>
 
           <div class="form-group">
-            <label for="endDate">End date *</label>
-            <input type="date" id="endDate" required>
+            <label for="assignmentNotes">Notes (optional)</label>
+            <textarea
+              id="assignmentNotes"
+              rows="3"
+              placeholder="Optional assignment notes"
+            ></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary" id="saveBtn">
-            Create roster period
-          </button>
+          <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary" id="assignmentSaveBtn">
+              Save assignment
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="cancelAssignment">
+              Cancel
+            </button>
+
+          </div>
 
         </form>
 
-        <div class="info-note">
-          New roster periods are created as Drafts. You can prepare and review
-          assignments before submitting a roster for approval.
-        </div>
       </section>
 
-      <section class="panel">
-        <h2>Roster periods</h2>
+      <div id="statusMessage" class="status-message" role="status"></div>
 
-        <div class="panel-description">
-          View all scheduling periods registered for your facility.
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Roster name</th>
-                <th>Start date</th>
-                <th>End date</th>
-                <th>Status</th>
-                <th>Created</th>
-              </tr>
-            </thead>
-
-            <tbody id="rosterTableBody">
-              <tr>
-                <td colspan="5" class="empty">Loading rosters...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <footer class="footer">
+        © 2026 NurseRoster. Healthcare workforce management.
+      </footer>
 
     </div>
 
-    <section class="panel calendar-panel">
-
-      <h2 class="section-heading">Roster calendar</h2>
-
-      <div class="panel-description">
-        Select a roster period to view and manage its monthly assignments.
-      </div>
-
-      <div class="selection-row">
-
-        <div>
-          <label for="selectedRoster">Select roster period</label>
-          <select id="selectedRoster">
-            <option value="">Loading roster periods...</option>
-          </select>
-        </div>
-
-        <div>
-          <label>Selected roster status</label>
-          <div id="selectedRosterStatus" class="muted">No roster selected</div>
-        </div>
-
-      </div>
-
-      <div class="calendar-toolbar">
-
-        <h2 id="calendarMonth">Select a roster</h2>
-
-        <div class="month-controls">
-          <button type="button" id="previousMonth">Previous</button>
-          <button type="button" id="nextMonth">Next</button>
-        </div>
-
-      </div>
-
-      <div id="calendarMessage" class="message"></div>
-
-      <div class="calendar-grid" id="calendarGrid">
-        <div class="empty" style="grid-column:1/-1">
-          Select a roster period to view its calendar.
-        </div>
-      </div>
-
-      <div class="info-note">
-        Select Add assignment on a calendar date to schedule a nurse.
-        Assignments can only be changed while the roster is in Draft status.
-      </div>
-
-    </section>
-
-    <section class="panel assignment-form-panel" id="assignmentPanel" hidden>
-
-      <h2 id="assignmentFormTitle">Add shift assignment</h2>
-
-      <div class="panel-description">
-        Choose a nurse, date and shift for this roster.
-      </div>
-
-      <div id="assignmentMessage" class="message"></div>
-
-      <form id="assignmentForm">
-
-        <div class="form-group">
-          <label for="assignmentDate">Duty date *</label>
-          <input type="date" id="assignmentDate" required>
-        </div>
-
-        <div class="form-group">
-          <label for="assignmentNurse">Nurse *</label>
-          <select id="assignmentNurse" required>
-            <option value="">Select nurse</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="assignmentShift">Shift *</label>
-          <select id="assignmentShift" required>
-            <option value="">Select shift</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="assignmentNotes">Notes (optional)</label>
-          <textarea
-            id="assignmentNotes"
-            rows="3"
-            placeholder="Optional assignment notes"
-          ></textarea>
-        </div>
-
-        <div class="form-actions">
-
-          <button type="submit" class="btn btn-primary" id="assignmentSaveBtn">
-            Save assignment
-          </button>
-
-          <button type="button" class="btn btn-secondary" id="cancelAssignment">
-            Cancel
-          </button>
-
-        </div>
-
-      </form>
-
-    </section>
-
   </main>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -735,8 +896,10 @@
 
   async function initializePage() {
     try {
-      const { data: { user }, error: userError } =
-        await supabaseClient.auth.getUser();
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
 
       if (userError || !user) {
         window.location.href = "login.html";
@@ -782,10 +945,24 @@
 
       if (facilityError) throw facilityError;
 
-      document.getElementById("facilityName").textContent = facility.name;
+      const displayName =
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "Administrator";
 
-      document.getElementById("userName").textContent =
-        user.user_metadata?.full_name || user.email;
+      document.getElementById("userName").textContent = displayName;
+
+      document.getElementById("userAvatar").textContent =
+        displayName.charAt(0).toUpperCase();
+
+      document.getElementById("welcomeHeading").textContent =
+        "Duty Rosters";
+
+      document.getElementById("facilityDetails").textContent =
+        facility.name + " | Create and manage staff schedules.";
+
+      document.getElementById("facilityBadge").textContent =
+        currentRole.replaceAll("_", " ").toUpperCase();
 
       await loadRosters();
       await loadNurses();
@@ -793,7 +970,9 @@
 
     } catch (error) {
       console.error("Roster initialization error:", error);
-      showMessage("Unable to load roster page: " + error.message, "error");
+
+      document.getElementById("statusMessage").textContent =
+        "Unable to load roster page: " + error.message;
     }
   }
 
@@ -891,7 +1070,6 @@
       const option = document.createElement("option");
 
       option.value = roster.id;
-
       option.textContent =
         roster.name + " (" + roster.status.replace("_", " ") + ")";
 
@@ -1455,7 +1633,7 @@
     } finally {
       assignmentSaveBtn.disabled = false;
 
-      assignmentSaveBtn.textContent = editingAssignmentId
+      assignmentSaveBtn.textContent = isEditing
         ? "Update assignment"
         : "Save assignment";
     }
@@ -1511,17 +1689,18 @@
     .addEventListener("click", closeAssignmentForm);
 
   document.getElementById("logoutBtn")
-    .addEventListener("click", async event => {
-      event.preventDefault();
+    .addEventListener("click", async () => {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
 
-      const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
 
-      if (error) {
-        alert("Unable to sign out: " + error.message);
-        return;
+        window.location.href = "login.html";
+
+      } catch (error) {
+        console.error("Sign out error:", error);
+        alert("Unable to sign out. Please try again.");
       }
-
-      window.location.href = "login.html";
     });
 
   initializePage();
