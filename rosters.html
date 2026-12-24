@@ -33,6 +33,11 @@
       margin-bottom: 35px;
     }
 
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
     .brand span { color: #25c2a0; }
 
     .nav-label {
@@ -59,6 +64,11 @@
     }
 
     .nav-item.active { border-left: 3px solid #25c2a0; }
+
+    .nav-item.disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
 
     .main {
       flex: 1;
@@ -154,9 +164,7 @@
       box-shadow: 0 0 0 3px rgba(32,168,140,.1);
     }
 
-    button {
-      font-family: inherit;
-    }
+    button { font-family: inherit; }
 
     .btn {
       border: none;
@@ -386,19 +394,50 @@
       .content-grid { grid-template-columns: 1fr; }
     }
 
-    @media(max-width: 650px) {
+    @media(max-width: 750px) {
       .layout { flex-direction: column; }
-      .sidebar { width: 100%; padding: 18px; }
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+      }
+
       .brand { margin-bottom: 15px; }
+
+      .nav-label { margin-top: 17px; }
+
       .main { padding: 18px; }
-      .topbar { align-items: flex-start; flex-direction: column; }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
       .user-info { text-align: left; }
+
       .stats-grid { grid-template-columns: 1fr; }
-      .calendar-day { min-height: 100px; padding: 4px; }
-      .calendar-heading { font-size: 9px; padding: 9px 2px; }
-      .assignment { font-size: 9px; padding: 4px; }
-      .add-assignment { font-size: 9px; padding: 5px 2px; }
+
+      .calendar-day {
+        min-height: 100px;
+        padding: 4px;
+      }
+
+      .calendar-heading {
+        font-size: 9px;
+        padding: 9px 2px;
+      }
+
+      .assignment {
+        font-size: 9px;
+        padding: 4px;
+      }
+
+      .add-assignment {
+        font-size: 9px;
+        padding: 5px 2px;
+      }
+
       .selection-row { grid-template-columns: 1fr; }
+
       .month-controls button { padding: 8px; }
     }
   </style>
@@ -409,26 +448,34 @@
 <div class="layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
 
-    <div class="nav-label">Main menu</div>
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
+
+    <div class="nav-label">Workspace</div>
     <a href="dashboard.html" class="nav-item">Dashboard</a>
     <a href="staff.html" class="nav-item">Staff management</a>
     <a href="departments.html" class="nav-item">Departments & wards</a>
- <a href="shifts.html" class="nav-item">Shift management</a>
-<a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
 
     <div class="nav-label">Scheduling</div>
+    <a href="shifts.html" class="nav-item">Shift management</a>
+    <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+    <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
     <a href="rosters.html" class="nav-item active">Duty rosters</a>
-    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+    <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
+
+    <div class="nav-label">Management</div>
+    <a href="#" class="nav-item disabled">Leave management</a>
 
     <div class="nav-label">Administration</div>
-    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
-    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
-    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+    <a href="#" class="nav-item disabled">Reports</a>
+    <a href="#" class="nav-item disabled">Notifications</a>
+    <a href="#" class="nav-item disabled">Subscription & billing</a>
 
     <div class="nav-label">Account</div>
     <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+
   </aside>
 
   <main class="main">
@@ -446,6 +493,7 @@
     </header>
 
     <section class="stats-grid">
+
       <div class="stat-card">
         <div class="stat-label">Total rosters</div>
         <div class="stat-number" id="totalRosters">0</div>
@@ -460,12 +508,14 @@
         <div class="stat-label">Published rosters</div>
         <div class="stat-number" id="publishedRosters">0</div>
       </div>
+
     </section>
 
     <div class="content-grid">
 
       <section class="panel">
         <h2>Create roster period</h2>
+
         <div class="panel-description">
           Define the period that your facility will use for staff scheduling.
         </div>
@@ -473,11 +523,16 @@
         <div id="formMessage" class="message"></div>
 
         <form id="rosterForm">
+
           <div class="form-group">
             <label for="rosterName">Roster name *</label>
-            <input type="text" id="rosterName"
+            <input
+              type="text"
+              id="rosterName"
               placeholder="e.g. February 2027 Duty Roster"
-              maxlength="120" required>
+              maxlength="120"
+              required
+            >
           </div>
 
           <div class="form-group">
@@ -503,6 +558,7 @@
           <button type="submit" class="btn btn-primary" id="saveBtn">
             Create roster period
           </button>
+
         </form>
 
         <div class="info-note">
@@ -513,6 +569,7 @@
 
       <section class="panel">
         <h2>Roster periods</h2>
+
         <div class="panel-description">
           View all scheduling periods registered for your facility.
         </div>
@@ -528,6 +585,7 @@
                 <th>Created</th>
               </tr>
             </thead>
+
             <tbody id="rosterTableBody">
               <tr>
                 <td colspan="5" class="empty">Loading rosters...</td>
@@ -548,6 +606,7 @@
       </div>
 
       <div class="selection-row">
+
         <div>
           <label for="selectedRoster">Select roster period</label>
           <select id="selectedRoster">
@@ -559,15 +618,18 @@
           <label>Selected roster status</label>
           <div id="selectedRosterStatus" class="muted">No roster selected</div>
         </div>
+
       </div>
 
       <div class="calendar-toolbar">
+
         <h2 id="calendarMonth">Select a roster</h2>
 
         <div class="month-controls">
           <button type="button" id="previousMonth">Previous</button>
           <button type="button" id="nextMonth">Next</button>
         </div>
+
       </div>
 
       <div id="calendarMessage" class="message"></div>
@@ -618,11 +680,15 @@
 
         <div class="form-group">
           <label for="assignmentNotes">Notes (optional)</label>
-          <textarea id="assignmentNotes" rows="3"
-            placeholder="Optional assignment notes"></textarea>
+          <textarea
+            id="assignmentNotes"
+            rows="3"
+            placeholder="Optional assignment notes"
+          ></textarea>
         </div>
 
         <div class="form-actions">
+
           <button type="submit" class="btn btn-primary" id="assignmentSaveBtn">
             Save assignment
           </button>
@@ -630,6 +696,7 @@
           <button type="button" class="btn btn-secondary" id="cancelAssignment">
             Cancel
           </button>
+
         </div>
 
       </form>
@@ -716,6 +783,7 @@
       if (facilityError) throw facilityError;
 
       document.getElementById("facilityName").textContent = facility.name;
+
       document.getElementById("userName").textContent =
         user.user_metadata?.full_name || user.email;
 
@@ -743,7 +811,6 @@
     renderRosters();
     updateStatistics();
     populateRosterSelector();
-
   }
 
   function renderRosters() {
@@ -812,7 +879,9 @@
     selector.innerHTML = "";
 
     if (rosters.length === 0) {
-      selector.innerHTML = '<option value="">No roster periods available</option>';
+      selector.innerHTML =
+        '<option value="">No roster periods available</option>';
+
       selectedRoster = null;
       renderCalendar();
       return;
@@ -820,13 +889,17 @@
 
     rosters.forEach(roster => {
       const option = document.createElement("option");
+
       option.value = roster.id;
+
       option.textContent =
         roster.name + " (" + roster.status.replace("_", " ") + ")";
+
       selector.appendChild(option);
     });
 
     const existing = rosters.find(r => r.id === previousValue);
+
     selector.value = existing ? existing.id : rosters[0].id;
 
     handleRosterSelection();
@@ -846,11 +919,14 @@
     );
 
     const selector = document.getElementById("assignmentNurse");
+
     selector.innerHTML = '<option value="">Select nurse</option>';
 
     nurses.forEach(nurse => {
       const option = document.createElement("option");
+
       option.value = nurse.id;
+
       option.textContent =
         nurse.full_name + " (" + nurse.staff_id + ")" +
         (nurse.department ? " - " + nurse.department : "");
@@ -871,11 +947,14 @@
     shifts = data || [];
 
     const selector = document.getElementById("assignmentShift");
+
     selector.innerHTML = '<option value="">Select shift</option>';
 
     shifts.forEach(shift => {
       const option = document.createElement("option");
+
       option.value = shift.id;
+
       option.textContent =
         shift.name + " (" +
         formatTime(shift.start_time) + " - " +
@@ -900,6 +979,8 @@
       document.getElementById("selectedRosterStatus").textContent =
         "No roster selected";
 
+      assignments = [];
+      closeAssignmentForm();
       renderCalendar();
       return;
     }
@@ -937,6 +1018,7 @@
 
   function parseLocalDate(value) {
     const parts = value.split("-").map(Number);
+
     return new Date(parts[0], parts[1] - 1, parts[2]);
   }
 
@@ -956,11 +1038,13 @@
 
     if (!selectedRoster || !currentMonth) {
       monthTitle.textContent = "Select a roster";
+
       grid.innerHTML = `
         <div class="empty" style="grid-column:1/-1">
           Select a roster period to view its calendar.
         </div>
       `;
+
       updateMonthButtons();
       return;
     }
@@ -974,8 +1058,10 @@
 
     headings.forEach(day => {
       const heading = document.createElement("div");
+
       heading.className = "calendar-heading";
       heading.textContent = day;
+
       grid.appendChild(heading);
     });
 
@@ -995,7 +1081,9 @@
 
     for (let i = 0; i < startOffset; i++) {
       const empty = document.createElement("div");
+
       empty.className = "calendar-day outside";
+
       grid.appendChild(empty);
     }
 
@@ -1013,6 +1101,7 @@
         dateString <= selectedRoster.end_date;
 
       const cell = document.createElement("div");
+
       cell.className = "calendar-day";
 
       if (!isWithinRoster) {
@@ -1020,8 +1109,10 @@
       }
 
       const number = document.createElement("div");
+
       number.className = "day-number";
       number.textContent = day;
+
       cell.appendChild(number);
 
       const dayAssignments = assignments.filter(
@@ -1033,6 +1124,7 @@
         const shift = shifts.find(s => s.id === assignment.shift_id);
 
         const item = document.createElement("div");
+
         item.className = "assignment";
 
         const nurseName = document.createElement("strong");
@@ -1045,8 +1137,10 @@
 
         if (selectedRoster.status === "draft") {
           const editButton = document.createElement("button");
+
           editButton.type = "button";
           editButton.textContent = "Edit assignment";
+
           editButton.addEventListener("click", () => {
             openAssignmentForm(dateString, assignment);
           });
@@ -1059,6 +1153,7 @@
 
       if (isWithinRoster && selectedRoster.status === "draft") {
         const addButton = document.createElement("button");
+
         addButton.type = "button";
         addButton.className = "add-assignment";
         addButton.textContent = "+ Add assignment";
@@ -1074,11 +1169,14 @@
     }
 
     const totalCells = startOffset + lastDay.getDate();
+
     const remainingCells = (7 - totalCells % 7) % 7;
 
     for (let i = 0; i < remainingCells; i++) {
       const empty = document.createElement("div");
+
       empty.className = "calendar-day outside";
+
       grid.appendChild(empty);
     }
 
@@ -1152,6 +1250,7 @@
     assignmentMessage.style.display = "none";
 
     assignmentPanel.hidden = false;
+
     assignmentPanel.scrollIntoView({
       behavior: "smooth",
       block: "start"
@@ -1179,6 +1278,7 @@
 
   function formatDateFromType() {
     const type = document.getElementById("rosterType").value;
+
     const startInput = document.getElementById("startDate");
     const endInput = document.getElementById("endDate");
 
@@ -1210,6 +1310,7 @@
     event.preventDefault();
 
     const name = document.getElementById("rosterName").value.trim();
+
     const startDate = document.getElementById("startDate").value;
     const endDate = document.getElementById("endDate").value;
 
@@ -1248,6 +1349,7 @@
 
     } catch (error) {
       console.error("Roster creation error:", error);
+
       showMessage("Unable to create roster: " + error.message, "error");
 
     } finally {
@@ -1270,6 +1372,7 @@
     const dutyDate = document.getElementById("assignmentDate").value;
     const nurseId = document.getElementById("assignmentNurse").value;
     const shiftId = document.getElementById("assignmentShift").value;
+
     const notes = document.getElementById("assignmentNotes").value.trim();
 
     if (!dutyDate || !nurseId || !shiftId) {
@@ -1291,6 +1394,8 @@
       return;
     }
 
+    const isEditing = Boolean(editingAssignmentId);
+
     assignmentSaveBtn.disabled = true;
     assignmentSaveBtn.textContent = "Saving...";
 
@@ -1306,7 +1411,7 @@
 
       let result;
 
-      if (editingAssignmentId) {
+      if (isEditing) {
         result = await supabaseClient
           .from("roster_assignments")
           .update(assignmentData)
@@ -1326,7 +1431,7 @@
       renderCalendar();
 
       alert(
-        editingAssignmentId
+        isEditing
           ? "Assignment updated successfully."
           : "Assignment saved successfully."
       );
@@ -1349,6 +1454,7 @@
 
     } finally {
       assignmentSaveBtn.disabled = false;
+
       assignmentSaveBtn.textContent = editingAssignmentId
         ? "Update assignment"
         : "Save assignment";
@@ -1358,15 +1464,20 @@
   document.getElementById("selectedRoster")
     .addEventListener("change", async () => {
       try {
+        document.getElementById("calendarMessage").style.display = "none";
+
         await handleRosterSelection();
+
       } catch (error) {
         console.error(error);
-        document.getElementById("calendarMessage").textContent =
+
+        const message = document.getElementById("calendarMessage");
+
+        message.textContent =
           "Unable to load assignments: " + error.message;
-        document.getElementById("calendarMessage").className =
-          "message error";
-        document.getElementById("calendarMessage").style.display =
-          "block";
+
+        message.className = "message error";
+        message.style.display = "block";
       }
     });
 
@@ -1402,7 +1513,14 @@
   document.getElementById("logoutBtn")
     .addEventListener("click", async event => {
       event.preventDefault();
-      await supabaseClient.auth.signOut();
+
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Unable to sign out: " + error.message);
+        return;
+      }
+
       window.location.href = "login.html";
     });
 
@@ -1411,3 +1529,4 @@
 
 </body>
 </html>
+```
