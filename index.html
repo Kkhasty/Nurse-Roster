@@ -10,6 +10,113 @@
   <title>NurseRoster | Nursing Workforce Management</title>
 
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .access-section {
+      padding: 75px 0;
+      background: #f5f7fa;
+    }
+
+    .access-heading {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 35px;
+    }
+
+    .access-heading h2 {
+      color: #142b43;
+      margin: 12px 0;
+    }
+
+    .access-heading p {
+      color: #718096;
+      line-height: 1.7;
+    }
+
+    .access-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 25px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .access-card {
+      background: white;
+      border: 1px solid #e5ebf1;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 8px 25px rgba(20,43,67,.05);
+    }
+
+    .access-card h3 {
+      color: #142b43;
+      font-size: 21px;
+      margin: 15px 0 10px;
+    }
+
+    .access-card p {
+      color: #718096;
+      font-size: 14px;
+      line-height: 1.7;
+      min-height: 48px;
+    }
+
+    .access-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #e0f4f0;
+      color: #087f70;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .nurse-access .access-icon {
+      background: #eaf0f8;
+      color: #142b43;
+    }
+
+    .access-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .access-link {
+      display: inline-block;
+      text-decoration: none;
+      padding: 11px 17px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #087f70;
+      color: white;
+    }
+
+    .access-link.secondary {
+      background: white;
+      border: 1px solid #dce3ea;
+      color: #34495e;
+    }
+
+    .access-link:hover { opacity: .88; }
+
+    .access-note {
+      font-size: 12px !important;
+      margin-top: 17px;
+      min-height: auto !important;
+    }
+
+    @media (max-width: 650px) {
+      .access-grid { grid-template-columns: 1fr; }
+      .access-card { padding: 24px; }
+    }
+  </style>
 </head>
 
 <body>
@@ -27,11 +134,12 @@
         <a href="#features">Features</a>
         <a href="#how-it-works">How it works</a>
         <a href="#pricing">Pricing</a>
+        <a href="#access">Portal access</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="register.html" class="login-link">Log in</a>
-         <a href="register.html" class="btn btn-primary">Get started</a>
+        <a href="login.html" class="login-link">Admin login</a>
+        <a href="#access" class="btn btn-primary">Get started</a>
       </div>
 
     </div>
@@ -58,8 +166,8 @@
           </p>
 
           <div class="hero-actions">
-            <a href="#pricing" class="btn btn-primary">
-              Explore plans
+            <a href="#access" class="btn btn-primary">
+              Access your portal
             </a>
 
             <a href="#features" class="btn btn-outline">
@@ -144,6 +252,81 @@
         </div>
 
       </div>
+    </section>
+
+    <!-- Separate administrator and nurse access -->
+    <section class="access-section" id="access">
+
+      <div class="container">
+
+        <div class="access-heading">
+          <span class="eyebrow">PORTAL ACCESS</span>
+          <h2>Choose your NurseRoster portal.</h2>
+          <p>
+            Access the tools and information relevant to your
+            role in your healthcare facility.
+          </p>
+        </div>
+
+        <div class="access-grid">
+
+          <article class="access-card admin-access">
+
+            <div class="access-icon">A</div>
+
+            <h3>Facility Management</h3>
+
+            <p>
+              For facility administrators and authorised management
+              staff who manage nurses, shifts, duty rosters,
+              leave applications and reports.
+            </p>
+
+            <div class="access-links">
+              <a href="login.html" class="access-link">
+                Admin login
+              </a>
+
+              <a href="register.html" class="access-link secondary">
+                Register facility
+              </a>
+            </div>
+
+          </article>
+
+          <article class="access-card nurse-access">
+
+            <div class="access-icon">N</div>
+
+            <h3>Nurse Portal</h3>
+
+            <p>
+              For registered nurses who want to view their
+              duty schedules, submit leave applications
+              and manage their availability.
+            </p>
+
+            <div class="access-links">
+              <a href="nurse-login.html" class="access-link">
+                Nurse login
+              </a>
+
+              <a href="nurse-register.html" class="access-link secondary">
+                Nurse sign up
+              </a>
+            </div>
+
+            <p class="access-note">
+              Nurse registration requires an existing staff
+              record created by your facility.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
     </section>
 
     <section class="trust-section">
@@ -317,14 +500,9 @@
 
   </footer>
 
- 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="script.js"></script>
-
-</body>
-</html>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
 
 </body>
 </html>
