@@ -574,12 +574,12 @@
 
       await loadPlatformData();
 
-    } catch (error) {
-      console.error("Platform administrator verification failed:", error);
-      loadingScreen.style.display = "none";
-      showError(error.message || "Unable to verify administrator access.");
-      adminApp.style.display = "flex";
-    }
+  } catch (error) {
+  console.error("Platform administrator verification failed:", error);
+  loadingScreen.style.display = "none";
+  adminApp.style.display = "none";
+  accessDenied.style.display = "block";
+}
   }
 
   async function loadPlatformData() {
