@@ -370,25 +370,25 @@
 
         <div class="overview-card">
           <div class="card-label">Registered staff</div>
-          <div class="card-value">—</div>
+         <div class="card-value" id="staffCount">—</div>
           <div class="card-note">Staff records will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Departments</div>
-          <div class="card-value">—</div>
+         <div class="card-value" id="departmentCount">—</div>
           <div class="card-note">Department records will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Active rosters</div>
-          <div class="card-value">—</div>
+       <div class="card-value" id="rosterCount">—</div>
           <div class="card-note">Published schedules will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Pending leave requests</div>
-          <div class="card-value">—</div>
+         <div class="card-value" id="leaveCount">—</div>
           <div class="card-note">Leave requests will appear here</div>
         </div>
 
@@ -478,6 +478,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
+
 <script>
   async function loadDashboard() {
     const { data: { user }, error: userError } =
@@ -506,12 +507,13 @@
     }
 
     const membership = memberships[0];
+    const facilityId = membership.facility_id;
 
     const { data: facility, error: facilityError } =
       await supabaseClient
         .from("facilities")
         .select("name, facility_type, subscription_status")
-        .eq("id", membership.facility_id)
+        .eq("id", facilityId)
         .single();
 
     if (facilityError || !facility) {
@@ -527,6 +529,7 @@
 
     const role = membership.role.replaceAll("_", " ");
 
+    // Display facility and administrator information
     document.getElementById("welcomeHeading").textContent =
       "Welcome, " + displayName;
 
@@ -542,6 +545,7 @@
       role.toUpperCase();
 
     document.getElementById("accountFacility").textContent = facility.name;
+
     document.getElementById("accountType").textContent =
       facility.facility_type || "Not specified";
 
@@ -549,8 +553,65 @@
 
     document.getElementById("subscriptionStatus").textContent =
       facility.subscription_status || "Not available";
+
+
+    // Retrieve live dashboard statistics
+    const [
+      staffResult,
+      departmentResult,
+      rosterResult,
+      leaveResult
+    ] = await Promise.all([
+
+      supabaseClient
+        .from("nurses")
+        .select("*", { count: "exact", head: true })
+        .eq("facility_id", facilityId),
+
+      supabaseClient
+        .from("departments")
+        .select("*", { count: "exact", head: true })
+        .eq("facility_id", facilityId),
+
+      supabaseClient
+        .from("roster_periods")
+        .select("*", { count: "exact", head: true })
+        .eq("facility_id", facilityId)
+        .eq("status", "published"),
+
+      supabaseClient
+        .from("leave_requests")
+        .select("*", { count: "exact", head: true })
+        .eq("facility_id", facilityId)
+        .eq("status", "pending")
+
+    ]);
+
+    // Display statistics
+    document.getElementById("staffCount").textContent =
+      staffResult.error ? "—" : staffResult.count ?? 0;
+
+    document.getElementById("departmentCount").textContent =
+      departmentResult.error ? "—" : departmentResult.count ?? 0;
+
+    document.getElementById("rosterCount").textContent =
+      rosterResult.error ? "—" : rosterResult.count ?? 0;
+
+    document.getElementById("leaveCount").textContent =
+      leaveResult.error ? "—" : leaveResult.count ?? 0;
+
+    if (
+      staffResult.error ||
+      departmentResult.error ||
+      rosterResult.error ||
+      leaveResult.error
+    ) {
+      document.getElementById("statusMessage").textContent =
+        "Some dashboard statistics could not be loaded.";
+    }
   }
 
+  // Sign out
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     const { error } = await supabaseClient.auth.signOut();
 
@@ -562,8 +623,10 @@
     window.location.href = "login.html";
   });
 
+  // Load dashboard
   loadDashboard();
 </script>
+
 
 </body>
 </html>
