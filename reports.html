@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #26384a;
+      font-family: Arial, sans-serif;
+    }
+
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: #24445f;
+      color: white;
+    }
+
+    .nav-item.active {
+      background: #24445f;
+      border-left: 3px solid #39c6b0;
+    }
+
+    .nav-item.disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 35px;
+      gap: 15px;
+    }
+
+    .topbar-title { font-size: 15px; font-weight: 600; }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      color: #142b43;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .facility-name {
+      color: #087f70;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card, .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .stat-card .stat-label {
+      color: #718096;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card .stat-value {
+      color: #142b43;
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .panel { margin-bottom: 22px; }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #142b43;
+    }
+
+    .panel-description {
+      color: #718096;
+      font-size: 13px;
+      margin: 0 0 20px;
+      line-height: 1.6;
+    }
+
+    .report-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .report-option {
+      border: 1px solid #e5ebf0;
+      border-radius: 8px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .report-option h3 {
+      color: #142b43;
+      font-size: 15px;
+      margin: 0 0 8px;
+    }
+
+    .report-option p {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 15px;
+    }
+
+    .report-option button {
+      background: #e0f4f0;
+      color: #087f70;
+      border: 1px solid #bce8df;
+      border-radius: 6px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .report-option button:hover { background: #cceee7; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 550px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    td { color: #34495e; }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .message.error {
+      display: block;
+      color: #b42318;
+      background: #fef3f2;
+    }
+
+    .message.success {
+      display: block;
+      color: #087f70;
+      background: #e0f4f0;
+    }
+
+    .empty-state {
+      padding: 25px;
+      text-align: center;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+      .report-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 750px) {
+      .app-layout { display: block; }
+
+      .sidebar {
+        width: 100%;
+        padding: 17px;
+      }
+
+      .brand { margin: 0 0 15px 5px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label, .sidebar-bottom { display: none; }
+
+      .nav-item { padding: 9px; margin: 0; }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
+      .content { padding: 24px 18px; }
+    }
+
+    @media (max-width: 550px) {
+      .report-grid, .report-options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments &amp; wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
+      <div class="nav-label">SCHEDULING</div>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules &amp; settings</a>
+      <a href="leave-management.html" class="nav-item">Leave management</a>
+
+      <div class="nav-label">ADMINISTRATION</div>
+      <a href="reports.html" class="nav-item active">Reports</a>
+      <a href="#" class="nav-item disabled">Notifications</a>
+      <a href="#" class="nav-item disabled">Subscription &amp; billing</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-title">Reports</div>
+
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">U</div>
+        <span id="userName">Loading...</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <div class="page-heading">
+        <div>
+          <h1>Reports &amp; Analytics</h1>
+          <p>Review workforce information and facility activity.</p>
+          <div class="facility-name" id="facilityName">Loading facility...</div>
+        </div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div class="report-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Staff</div>
+          <div class="stat-value" id="totalStaff">--</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Departments</div>
+          <div class="stat-value" id="totalDepartments">--</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Duty Assignments</div>
+          <div class="stat-value" id="totalAssignments">--</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Pending Leave</div>
+          <div class="stat-value" id="pendingLeave">--</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Available Reports</h2>
+        <p class="panel-description">
+          Select a report to view its current information. Reports are based
+          on records stored for your facility.
+        </p>
+
+        <div class="report-options">
+
+          <div class="report-option">
+            <h3>Staff Report</h3>
+            <p>Review staff names, staff IDs, departments, designations and employment status.</p>
+            <button onclick="showReport('staff')">View staff report</button>
+          </div>
+
+          <div class="report-option">
+            <h3>Department Report</h3>
+            <p>Review the departments and wards registered under your facility.</p>
+            <button onclick="showReport('departments')">View department report</button>
+          </div>
+
+          <div class="report-option">
+            <h3>Duty Assignment Report</h3>
+            <p>Review recorded nurse duty assignments and their scheduled shifts.</p>
+            <button onclick="showReport('assignments')">View duty report</button>
+          </div>
+
+          <div class="report-option">
+            <h3>Leave Report</h3>
+            <p>Review submitted leave applications and their current approval status.</p>
+            <button onclick="showReport('leave')">View leave report</button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel" id="reportPanel">
+        <h2 id="reportTitle">Report Details</h2>
+        <p class="panel-description" id="reportDescription">
+          Select one of the report types above to display its records.
+        </p>
+
+        <div class="table-wrap" id="reportTable">
+          <div class="empty-state">No report selected yet.</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+let currentFacilityId = null;
+
+function showMessage(message, type = "error") {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "message " + type;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+async function loadPage() {
+  try {
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    const { data: profile } = await supabaseClient
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const fullName = profile?.full_name || user.email || "User";
+
+    document.getElementById("userName").textContent = fullName;
+    document.getElementById("userAvatar").textContent =
+      fullName.charAt(0).toUpperCase();
+
+    const { data: memberships, error: membershipError } =
+      await supabaseClient
+        .from("facility_members")
+        .select("facility_id, role")
+        .eq("user_id", user.id);
+
+    if (membershipError) throw membershipError;
+
+    if (!memberships || memberships.length === 0) {
+      window.location.href = "setup-facility.html";
+      return;
+    }
+
+    const allowedRoles = [
+      "super_admin",
+      "nurse_in_charge",
+      "assistant_in_charge"
+    ];
+
+    if (!allowedRoles.includes(memberships[0].role)) {
+      document.querySelector(".content").innerHTML =
+        "<h2>Access restricted</h2><p>You do not have permission to view facility reports.</p>";
+      return;
+    }
+
+    currentFacilityId = memberships[0].facility_id;
+
+    const { data: facility, error: facilityError } =
+      await supabaseClient
+        .from("facilities")
+        .select("name")
+        .eq("id", currentFacilityId)
+        .single();
+
+    if (facilityError) throw facilityError;
+
+    document.getElementById("facilityName").textContent =
+      facility.name;
+
+    await loadSummary();
+
+  } catch (error) {
+    console.error("Reports loading error:", error);
+    showMessage(error.message || "Unable to load reports.");
+  }
+}
+
+async function getCount(table, extraFilter = null) {
+  let query = supabaseClient
+    .from(table)
+    .select("*", { count: "exact", head: true })
+    .eq("facility_id", currentFacilityId);
+
+  if (extraFilter) {
+    query = query.eq(extraFilter.column, extraFilter.value);
+  }
+
+  const { count, error } = await query;
+
+  if (error) throw error;
+
+  return count || 0;
+}
+
+async function loadSummary() {
+  const [staff, departments, assignments, leave] = await Promise.all([
+    getCount("nurses"),
+    getCount("departments"),
+    getCount("roster_assignments"),
+    getCount("leave_requests", {
+      column: "status",
+      value: "pending"
+    })
+  ]);
+
+  document.getElementById("totalStaff").textContent = staff;
+  document.getElementById("totalDepartments").textContent = departments;
+  document.getElementById("totalAssignments").textContent = assignments;
+  document.getElementById("pendingLeave").textContent = leave;
+}
+
+async function showReport(type) {
+  const title = document.getElementById("reportTitle");
+  const description = document.getElementById("reportDescription");
+  const container = document.getElementById("reportTable");
+
+  container.innerHTML = '<div class="empty-state">Loading report...</div>';
+
+  try {
+    let rows = [];
+    let columns = [];
+
+    if (type === "staff") {
+      title.textContent = "Staff Report";
+      description.textContent = "Staff registered under this facility.";
+
+      const { data, error } = await supabaseClient
+        .from("nurses")
+        .select("staff_id, full_name, designation, department, employment_type, status")
+        .eq("facility_id", currentFacilityId)
+        .order("full_name");
+
+      if (error) throw error;
+
+      rows = data || [];
+      columns = [
+        ["Staff ID", "staff_id"],
+        ["Full Name", "full_name"],
+        ["Designation", "designation"],
+        ["Department", "department"],
+        ["Employment Type", "employment_type"],
+        ["Status", "status"]
+      ];
+    }
+
+    if (type === "departments") {
+      title.textContent = "Department Report";
+      description.textContent = "Departments and wards registered under this facility.";
+
+      const [departmentsResult, wardsResult] = await Promise.all([
+        supabaseClient
+          .from("departments")
+          .select("name, description")
+          .eq("facility_id", currentFacilityId)
+          .order("name"),
+
+        supabaseClient
+          .from("wards")
+          .select("name, description, department_id")
+          .eq("facility_id", currentFacilityId)
+          .order("name")
+      ]);
+
+      if (departmentsResult.error) throw departmentsResult.error;
+      if (wardsResult.error) throw wardsResult.error;
+
+      const departmentNames = {};
+      (departmentsResult.data || []).forEach(dept => {
+        departmentNames[dept.name] = dept.name;
+      });
+
+      rows = (departmentsResult.data || []).map(dept => ({
+        type: "Department",
+        name: dept.name,
+        description: dept.description
+      }));
+
+      const deptIdsResult = await supabaseClient
+        .from("departments")
+        .select("id, name")
+        .eq("facility_id", currentFacilityId);
+
+      if (deptIdsResult.error) throw deptIdsResult.error;
+
+      const departmentById = {};
+      (deptIdsResult.data || []).forEach(dept => {
+        departmentById[dept.id] = dept.name;
+      });
+
+      (wardsResult.data || []).forEach(ward => {
+        rows.push({
+          type: "Ward",
+          name: ward.name,
+          description: departmentById[ward.department_id] || "Not assigned"
+        });
+      });
+
+      columns = [
+        ["Type", "type"],
+        ["Name", "name"],
+        ["Department / Description", "description"]
+      ];
+    }
+
+    if (type === "assignments") {
+      title.textContent = "Duty Assignment Report";
+      description.textContent = "Recorded nurse duty assignments.";
+
+      const { data, error } = await supabaseClient
+        .from("roster_assignments")
+        .select("duty_date, nurse_id, shift_id, notes")
+        .eq("facility_id", currentFacilityId)
+        .order("duty_date", { ascending: true });
+
+      if (error) throw error;
+
+      const nurseIds = [...new Set((data || []).map(row => row.nurse_id).filter(Boolean))];
+      const shiftIds = [...new Set((data || []).map(row => row.shift_id).filter(Boolean))];
+
+      const [nursesResult, shiftsResult] = await Promise.all([
+        nurseIds.length
+          ? supabaseClient.from("nurses").select("id, full_name, staff_id").in("id", nurseIds)
+          : Promise.resolve({ data: [], error: null }),
+        shiftIds.length
+          ? supabaseClient.from("shifts").select("id, name").in("id", shiftIds)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      if (nursesResult.error) throw nursesResult.error;
+      if (shiftsResult.error) throw shiftsResult.error;
+
+      const nurseMap = {};
+      (nursesResult.data || []).forEach(nurse => {
+        nurseMap[nurse.id] = nurse;
+      });
+
+      const shiftMap = {};
+      (shiftsResult.data || []).forEach(shift => {
+        shiftMap[shift.id] = shift.name;
+      });
+
+      rows = (data || []).map(item => ({
+        date: item.duty_date,
+        staff: nurseMap[item.nurse_id]?.full_name || "Unknown",
+        staff_id: nurseMap[item.nurse_id]?.staff_id || "--",
+        shift: shiftMap[item.shift_id] || "Not assigned",
+        notes: item.notes
+      }));
+
+      columns = [
+        ["Duty Date", "date"],
+        ["Nurse", "staff"],
+        ["Staff ID", "staff_id"],
+        ["Shift", "shift"],
+        ["Notes", "notes"]
+      ];
+    }
+
+    if (type === "leave") {
+      title.textContent = "Leave Report";
+      description.textContent = "Leave applications and their current status.";
+
+      const { data, error } = await supabaseClient
+        .from("leave_requests")
+        .select("nurse_id, leave_type, start_date, end_date, reason, status")
+        .eq("facility_id", currentFacilityId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      const nurseIds = [...new Set((data || []).map(row => row.nurse_id).filter(Boolean))];
+
+      const nursesResult = nurseIds.length
+        ? await supabaseClient
+            .from("nurses")
+            .select("id, full_name, staff_id")
+            .in("id", nurseIds)
+        : { data: [], error: null };
+
+      if (nursesResult.error) throw nursesResult.error;
+
+      const nurseMap = {};
+      (nursesResult.data || []).forEach(nurse => {
+        nurseMap[nurse.id] = nurse;
+      });
+
+      rows = (data || []).map(item => ({
+        nurse: nurseMap[item.nurse_id]?.full_name || "Unknown",
+        staff_id: nurseMap[item.nurse_id]?.staff_id || "--",
+        leave_type: item.leave_type,
+        start_date: item.start_date,
+        end_date: item.end_date,
+        status: item.status
+      }));
+
+      columns = [
+        ["Nurse", "nurse"],
+        ["Staff ID", "staff_id"],
+        ["Leave Type", "leave_type"],
+        ["Start Date", "start_date"],
+        ["End Date", "end_date"],
+        ["Status", "status"]
+      ];
+    }
+
+    if (!rows.length) {
+      container.innerHTML = '<div class="empty-state">No records found for this report.</div>';
+      return;
+    }
+
+    let html = "<table><thead><tr>";
+
+    columns.forEach(column => {
+      html += `<th>${escapeHTML(column[0])}</th>`;
+    });
+
+    html += "</tr></thead><tbody>";
+
+    rows.forEach(row => {
+      html += "<tr>";
+
+      columns.forEach(column => {
+        html += `<td>${escapeHTML(row[column[1]] || "--")}</td>`;
+      });
+
+      html += "</tr>";
+    });
+
+    html += "</tbody></table>";
+
+    container.innerHTML = html;
+
+  } catch (error) {
+    console.error("Report error:", error);
+    container.innerHTML =
+      '<div class="empty-state">Unable to load this report. Please try again.</div>';
+    showMessage(error.message || "Unable to load the selected report.");
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  window.location.href = "login.html";
+});
+
+loadPage();
+</script>
+
+</body>
+</html>
