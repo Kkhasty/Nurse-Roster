@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,16 +13,21 @@
 
     body {
       margin: 0;
-      background: #f4f7fb;
-      color: #172b4d;
+      background: #f5f7fa;
+      color: #263445;
       font-family: Arial, sans-serif;
     }
 
-    .layout { display: flex; min-height: 100vh; }
+    /* DASHBOARD LAYOUT */
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
 
     .sidebar {
       width: 245px;
-      background: #10243e;
+      background: #142b43;
       color: white;
       padding: 28px 18px;
       flex-shrink: 0;
@@ -30,64 +36,146 @@
     .brand {
       font-size: 23px;
       font-weight: 700;
-      margin-bottom: 35px;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
     }
 
-    .brand span { color: #25c2a0; }
+    .brand span {
+      color: #39c6b0;
+    }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
 
     .nav-label {
-      color: #94a8c1;
+      color: #91a3b6;
       font-size: 11px;
-      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1.2px;
       margin: 25px 10px 12px;
     }
 
     .nav-item {
       display: block;
-      padding: 12px;
-      color: #d6e1ee;
-      text-decoration: none;
+      padding: 12px 13px;
+      margin: 5px 0;
       border-radius: 7px;
-      margin-bottom: 5px;
+      color: #d5e0ea;
       font-size: 14px;
+      text-decoration: none;
     }
 
-    .nav-item:hover,
-    .nav-item.active {
-      background: #1e3a59;
+    .nav-item:hover {
+      background: #24445f;
       color: white;
     }
 
-    .nav-item.active { border-left: 3px solid #25c2a0; }
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+      border-left: 3px solid #39c6b0;
+    }
 
-    .main {
+    .nav-item.disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area {
       flex: 1;
-      padding: 30px;
       min-width: 0;
     }
 
     .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 25px;
+      justify-content: space-between;
+      padding: 12px 35px;
       gap: 15px;
     }
 
-    .topbar h1 {
-      margin: 0 0 7px;
-      font-size: 25px;
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #f5f7fa;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    /* PAGE CONTENT */
+
+    .page-heading {
+      margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+      color: #263445;
     }
 
     .muted {
       color: #718096;
       font-size: 14px;
+      line-height: 1.6;
     }
 
-    .user-info {
-      color: #50627a;
+    .facility-label {
+      color: #087f70;
       font-size: 13px;
-      text-align: right;
+      font-weight: 600;
+      margin-bottom: 7px;
     }
 
     .panel {
@@ -116,7 +204,9 @@
       gap: 20px;
     }
 
-    .form-group { margin-bottom: 17px; }
+    .form-group {
+      margin-bottom: 17px;
+    }
 
     label {
       display: block;
@@ -128,17 +218,17 @@
     input[type="number"] {
       width: 100%;
       padding: 11px 12px;
-      border: 1px solid #dce3ec;
+      border: 1px solid #dce3ea;
       border-radius: 7px;
       font-size: 14px;
-      color: #172b4d;
+      color: #263445;
       background: white;
     }
 
     input:focus {
       outline: none;
-      border-color: #20a88c;
-      box-shadow: 0 0 0 3px rgba(32,168,140,.1);
+      border-color: #39c6b0;
+      box-shadow: 0 0 0 3px rgba(57,198,176,.1);
     }
 
     .field-help {
@@ -162,7 +252,9 @@
       border-bottom: 1px solid #edf0f5;
     }
 
-    .toggle-item:last-child { border-bottom: none; }
+    .toggle-item:last-child {
+      border-bottom: none;
+    }
 
     .toggle-title {
       font-size: 13px;
@@ -182,6 +274,7 @@
       width: 43px;
       height: 24px;
       flex-shrink: 0;
+      margin: 0;
     }
 
     .switch input {
@@ -211,14 +304,16 @@
       transition: .2s;
     }
 
-    .switch input:checked + .slider { background: #087f70; }
+    .switch input:checked + .slider {
+      background: #087f70;
+    }
 
     .switch input:checked + .slider:before {
       transform: translateX(19px);
     }
 
     .switch input:focus-visible + .slider {
-      outline: 3px solid rgba(32,168,140,.25);
+      outline: 3px solid rgba(57,198,176,.25);
     }
 
     .message {
@@ -229,8 +324,15 @@
       display: none;
     }
 
-    .success { background: #e5f7ef; color: #14734c; }
-    .error { background: #fdecec; color: #b42318; }
+    .success {
+      background: #e5f7ef;
+      color: #14734c;
+    }
+
+    .error {
+      background: #fdecec;
+      color: #b42318;
+    }
 
     .btn {
       border: none;
@@ -246,7 +348,9 @@
       color: white;
     }
 
-    .btn-primary:hover { background: #066c60; }
+    .btn-primary:hover {
+      background: #066c60;
+    }
 
     .btn:disabled {
       opacity: .6;
@@ -268,258 +372,359 @@
     }
 
     @media(max-width: 950px) {
-      .settings-grid { grid-template-columns: 1fr; }
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    @media(max-width: 650px) {
-      .layout { flex-direction: column; }
-      .sidebar { width: 100%; padding: 18px; }
-      .brand { margin-bottom: 15px; }
-      .main { padding: 18px; }
+    /* DASHBOARD MOBILE LAYOUT */
+
+    @media(max-width: 750px) {
+      .app-layout {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 17px;
+      }
+
+      .brand {
+        margin: 0 0 15px 5px;
+      }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
+      .content {
+        padding: 24px 18px;
+      }
+    }
+
+    @media(max-width: 500px) {
       .topbar {
         align-items: flex-start;
         flex-direction: column;
       }
-      .user-info { text-align: left; }
-      .bottom-actions { justify-content: stretch; }
-      .bottom-actions button { width: 100%; }
+
+      .user-area {
+        width: 100%;
+      }
+
+      .panel {
+        padding: 19px;
+      }
+
+      .bottom-actions {
+        justify-content: stretch;
+      }
+
+      .bottom-actions button {
+        width: 100%;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<div class="layout">
+<div class="app-layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
 
-    <div class="nav-label">Main menu</div>
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
 
-    <a href="dashboard.html" class="nav-item">Dashboard</a>
-    <a href="staff.html" class="nav-item">Staff management</a>
-    <a href="departments.html" class="nav-item">Departments & wards</a>
-    <a href="shifts.html" class="nav-item">Shift management</a>
-    <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
-    <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+    <nav>
 
-    <div class="nav-label">Scheduling</div>
-    <a href="rosters.html" class="nav-item">Duty rosters</a>
-    <a href="roster-settings.html" class="nav-item active">Roster rules & settings</a>
-    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+      <div class="nav-label">WORKSPACE</div>
 
-    <div class="nav-label">Administration</div>
-    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
-    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
-    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
 
-    <div class="nav-label">Account</div>
-    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+      <div class="nav-label">SCHEDULING</div>
+
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item active">Roster rules & settings</a>
+      <span class="nav-item disabled">Leave management</span>
+
+      <div class="nav-label">ADMINISTRATION</div>
+
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
+
   </aside>
 
-  <main class="main">
+  <main class="main-area">
 
     <header class="topbar">
-      <div>
+
+      <div class="topbar-title">Roster Rules & Settings</div>
+
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">N</div>
+        <span id="userName">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
+      </div>
+
+    </header>
+
+    <div class="content">
+
+      <div class="page-heading">
+        <div class="facility-label" id="facilityName">
+          Loading facility...
+        </div>
+
         <h1>Roster Rules & Settings</h1>
+
         <div class="muted">
           Configure the scheduling rules used when generating duty rosters.
         </div>
       </div>
 
-      <div class="user-info">
-        <div id="facilityName">Loading facility...</div>
-        <div id="userName">Loading user...</div>
-      </div>
-    </header>
+      <div id="pageMessage" class="message"></div>
 
-    <div id="pageMessage" class="message"></div>
+      <form id="settingsForm">
 
-    <form id="settingsForm">
+        <section class="panel">
 
-      <section class="panel">
-        <h2>Working limits</h2>
-        <div class="panel-description">
-          Set the maximum working limits and minimum rest periods for nurses.
-          These rules will guide the automatic roster generator.
-        </div>
+          <h2>Working limits</h2>
 
-        <div class="settings-grid">
-
-          <div class="form-group">
-            <label for="maxShiftsPerDay">Maximum shifts per nurse per day</label>
-            <input
-              type="number"
-              id="maxShiftsPerDay"
-              min="1"
-              max="3"
-              step="1"
-              required
-            >
-            <div class="field-help">
-              Maximum number of shifts a nurse may receive on one calendar day.
-            </div>
+          <div class="panel-description">
+            Set the maximum working limits and minimum rest periods for nurses.
+            These rules will guide the automatic roster generator.
           </div>
 
-          <div class="form-group">
-            <label for="minimumRestHours">Minimum rest between shifts (hours)</label>
-            <input
-              type="number"
-              id="minimumRestHours"
-              min="0"
-              max="72"
-              step="0.5"
-              required
-            >
-            <div class="field-help">
-              Minimum time a nurse must rest before starting another shift.
-            </div>
-          </div>
+          <div class="settings-grid">
 
-          <div class="form-group">
-            <label for="maxConsecutiveDays">Maximum consecutive working days</label>
-            <input
-              type="number"
-              id="maxConsecutiveDays"
-              min="1"
-              max="31"
-              step="1"
-              required
-            >
-            <div class="field-help">
-              Maximum number of days a nurse can work continuously.
-            </div>
-          </div>
+            <div class="form-group">
+              <label for="maxShiftsPerDay">Maximum shifts per nurse per day</label>
 
-          <div class="form-group">
-            <label for="minimumDaysOff">Minimum days off</label>
-            <input
-              type="number"
-              id="minimumDaysOff"
-              min="0"
-              max="31"
-              step="1"
-              required
-            >
-            <div class="field-help">
-              Minimum days off to provide within the scheduling period.
-            </div>
-          </div>
+              <input
+                type="number"
+                id="maxShiftsPerDay"
+                min="1"
+                max="3"
+                step="1"
+                required
+              >
 
-          <div class="form-group">
-            <label for="maxWeeklyHours">Maximum weekly working hours</label>
-            <input
-              type="number"
-              id="maxWeeklyHours"
-              min="1"
-              max="168"
-              step="0.5"
-              required
-            >
-            <div class="field-help">
-              Maximum scheduled working hours per nurse in a seven-day period.
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Fair scheduling</h2>
-        <div class="panel-description">
-          Choose whether the roster generator should aim to distribute
-          demanding shifts fairly among eligible nurses.
-        </div>
-
-        <div class="toggle-list">
-
-          <div class="toggle-item">
-            <div>
-              <div class="toggle-title">Fair night shift distribution</div>
-              <div class="toggle-description">
-                Aim to distribute night shifts fairly among eligible nurses.
+              <div class="field-help">
+                Maximum number of shifts a nurse may receive on one calendar day.
               </div>
             </div>
 
-            <label class="switch">
-              <input type="checkbox" id="fairNightDistribution">
-              <span class="slider"></span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label for="minimumRestHours">Minimum rest between shifts (hours)</label>
 
-          <div class="toggle-item">
-            <div>
-              <div class="toggle-title">Fair weekend shift distribution</div>
-              <div class="toggle-description">
-                Aim to distribute weekend duties fairly among eligible nurses.
+              <input
+                type="number"
+                id="minimumRestHours"
+                min="0"
+                max="72"
+                step="0.5"
+                required
+              >
+
+              <div class="field-help">
+                Minimum time a nurse must rest before starting another shift.
               </div>
             </div>
 
-            <label class="switch">
-              <input type="checkbox" id="fairWeekendDistribution">
-              <span class="slider"></span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label for="maxConsecutiveDays">Maximum consecutive working days</label>
 
-        </div>
-      </section>
+              <input
+                type="number"
+                id="maxConsecutiveDays"
+                min="1"
+                max="31"
+                step="1"
+                required
+              >
 
-      <section class="panel">
-        <h2>Availability and approved leave</h2>
-        <div class="panel-description">
-          Control how nurse availability records and approved leave
-          requests are considered during roster generation.
-        </div>
-
-        <div class="toggle-list">
-
-          <div class="toggle-item">
-            <div>
-              <div class="toggle-title">Respect nurse availability</div>
-              <div class="toggle-description">
-                Consider unavailable and preferred dates submitted for nurses.
+              <div class="field-help">
+                Maximum number of days a nurse can work continuously.
               </div>
             </div>
 
-            <label class="switch">
-              <input type="checkbox" id="respectAvailability">
-              <span class="slider"></span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label for="minimumDaysOff">Minimum days off</label>
 
-          <div class="toggle-item">
-            <div>
-              <div class="toggle-title">Respect approved leave</div>
-              <div class="toggle-description">
-                Prevent nurses from being scheduled during approved leave.
+              <input
+                type="number"
+                id="minimumDaysOff"
+                min="0"
+                max="31"
+                step="1"
+                required
+              >
+
+              <div class="field-help">
+                Minimum days off to provide within the scheduling period.
               </div>
             </div>
 
-            <label class="switch">
-              <input type="checkbox" id="respectLeave">
-              <span class="slider"></span>
-            </label>
+            <div class="form-group">
+              <label for="maxWeeklyHours">Maximum weekly working hours</label>
+
+              <input
+                type="number"
+                id="maxWeeklyHours"
+                min="1"
+                max="168"
+                step="0.5"
+                required
+              >
+
+              <div class="field-help">
+                Maximum scheduled working hours per nurse in a seven-day period.
+              </div>
+            </div>
+
           </div>
 
-        </div>
-      </section>
+        </section>
 
-      <section class="panel">
-        <div class="bottom-actions">
-          <button type="submit" class="btn btn-primary" id="saveBtn">
-            Save roster settings
-          </button>
-        </div>
+        <section class="panel">
 
-        <div class="status-note">
-          Your settings apply to future roster generation. Saving these
-          settings will not change existing roster periods or assignments.
-        </div>
-      </section>
+          <h2>Fair scheduling</h2>
 
-    </form>
+          <div class="panel-description">
+            Choose whether the roster generator should aim to distribute
+            demanding shifts fairly among eligible nurses.
+          </div>
+
+          <div class="toggle-list">
+
+            <div class="toggle-item">
+              <div>
+                <div class="toggle-title">Fair night shift distribution</div>
+                <div class="toggle-description">
+                  Aim to distribute night shifts fairly among eligible nurses.
+                </div>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="fairNightDistribution">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-item">
+              <div>
+                <div class="toggle-title">Fair weekend shift distribution</div>
+                <div class="toggle-description">
+                  Aim to distribute weekend duties fairly among eligible nurses.
+                </div>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="fairWeekendDistribution">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="panel">
+
+          <h2>Availability and approved leave</h2>
+
+          <div class="panel-description">
+            Control how nurse availability records and approved leave
+            requests are considered during roster generation.
+          </div>
+
+          <div class="toggle-list">
+
+            <div class="toggle-item">
+              <div>
+                <div class="toggle-title">Respect nurse availability</div>
+                <div class="toggle-description">
+                  Consider unavailable and preferred dates submitted for nurses.
+                </div>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="respectAvailability">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-item">
+              <div>
+                <div class="toggle-title">Respect approved leave</div>
+                <div class="toggle-description">
+                  Prevent nurses from being scheduled during approved leave.
+                </div>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="respectLeave">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="panel">
+
+          <div class="bottom-actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn">
+              Save roster settings
+            </button>
+          </div>
+
+          <div class="status-note">
+            Your settings apply to future roster generation. Saving these
+            settings will not change existing roster periods or assignments.
+          </div>
+
+        </section>
+
+      </form>
+
+    </div>
 
   </main>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -591,13 +796,18 @@
       document.getElementById("facilityName").textContent =
         facility.name;
 
-      document.getElementById("userName").textContent =
-        user.user_metadata?.full_name || user.email;
+      const fullName = user.user_metadata?.full_name || user.email;
+
+      document.getElementById("userName").textContent = fullName;
+
+      document.getElementById("userAvatar").textContent =
+        fullName.charAt(0).toUpperCase();
 
       await loadSettings();
 
     } catch (error) {
       console.error("Roster settings initialization error:", error);
+
       showMessage(
         "Unable to load roster settings: " + error.message,
         "error"
@@ -787,9 +997,7 @@
 
   document.getElementById("logoutBtn").addEventListener(
     "click",
-    async function(event) {
-      event.preventDefault();
-
+    async function() {
       const { error } = await supabaseClient.auth.signOut();
 
       if (error) {
@@ -806,3 +1014,4 @@
 
 </body>
 </html>
+
