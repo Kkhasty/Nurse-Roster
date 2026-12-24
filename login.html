@@ -180,48 +180,64 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
 
-    <script>
-        const form = document.getElementById("loginForm");
-        const message = document.getElementById("message");
-        const button = document.getElementById("loginButton");
+   
+<script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
 
-        form.addEventListener("submit", async function(event) {
-            event.preventDefault();
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-            const email = document.getElementById("email").value.trim();
-            const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-            message.textContent = "";
-            message.style.color = "#c0392b";
+        message.textContent = "";
+        message.style.color = "#c0392b";
 
-            button.disabled = true;
-            button.textContent = "Signing in...";
+        button.disabled = true;
+        button.textContent = "Signing in...";
 
-            try {
-                const { data, error } =
-                    await supabaseClient.auth.signInWithPassword({
-                        email: email,
-                        password: password
-                    });
+        try {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
 
-                if (error) {
-                    throw error;
-                }
-
-                message.style.color = "#087f5b";
-                message.textContent = "Login successful. Redirecting...";
-
-                window.location.href = "setup-facility.html";
-
-            } catch (error) {
-                message.textContent =
-                    error.message || "Unable to sign in. Please try again.";
-
-                button.disabled = false;
-                button.textContent = "Sign in";
+            if (error) {
+                throw error;
             }
-        });
-    </script>
+
+            message.style.color = "#087f5b";
+            message.textContent = "Login successful. Checking your facility...";
+
+            const { data: memberships, error: membershipError } =
+                await supabaseClient
+                    .from("facility_members")
+                    .select("facility_id")
+                    .eq("user_id", data.user.id);
+
+            if (membershipError) {
+                throw membershipError;
+            }
+
+            if (memberships && memberships.length > 0) {
+                window.location.href = "dashboard.html";
+            } else {
+                window.location.href = "setup-facility.html";
+            }
+
+        } catch (error) {
+            message.textContent =
+                error.message || "Unable to sign in. Please try again.";
+
+            button.disabled = false;
+            button.textContent = "Sign in";
+        }
+    });
+</script>
+
 
 </body>
 </html>
