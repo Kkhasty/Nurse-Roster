@@ -604,16 +604,24 @@
         tr.appendChild(td);
       });
 
-      const actionCell = document.createElement("td");
-      const editButton = document.createElement("button");
+const actionCell = document.createElement("td");
 
-      editButton.type = "button";
-      editButton.className = "edit-btn";
-      editButton.textContent = "Edit";
-      editButton.addEventListener("click", () => editStaff(staff.id));
+const viewButton = document.createElement("button");
+viewButton.type = "button";
+viewButton.className = "edit-btn";
+viewButton.textContent = "View Profile";
+viewButton.addEventListener("click", () => viewStaffProfile(staff.id));
 
-      actionCell.appendChild(editButton);
-      tr.appendChild(actionCell);
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.className = "edit-btn";
+editButton.textContent = "Edit";
+editButton.style.marginLeft = "8px";
+editButton.addEventListener("click", () => editStaff(staff.id));
+
+actionCell.appendChild(viewButton);
+actionCell.appendChild(editButton);
+tr.appendChild(actionCell);
 
       tbody.appendChild(tr);
     });
@@ -683,6 +691,42 @@
     saveBtn.textContent = "Save staff member";
   });
 
+
+function viewStaffProfile(id) {
+  const staff = staffRecords.find(record => record.id === id);
+
+  if (!staff) return;
+
+  const details = document.getElementById("staffProfileDetails");
+  details.replaceChildren();
+
+  const fields = [
+    ["Staff ID", staff.staff_id],
+    ["Full Name", staff.full_name],
+    ["Email", staff.email],
+    ["Phone", staff.phone],
+    ["Designation", staff.designation],
+    ["Department", staff.department],
+    ["Employment Type", staff.employment_type],
+    ["Status", staff.status]
+  ];
+
+  fields.forEach(([label, value]) => {
+    const row = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+    row.appendChild(strong);
+    row.appendChild(
+      document.createTextNode(value || "Not provided")
+    );
+
+    details.appendChild(row);
+  });
+
+  document.getElementById("staffProfileModal").hidden = false;
+}
+  
   function editStaff(id) {
     const staff = staffRecords.find(record => record.id === id);
 
@@ -731,6 +775,11 @@ document.getElementById("staffId").value = "";
 
   document.getElementById("cancelBtn")
     .addEventListener("click", resetForm);
+
+  document.getElementById("closeProfileBtn")
+  .addEventListener("click", () => {
+    document.getElementById("staffProfileModal").hidden = true;
+  });
 
   document.getElementById("searchInput")
     .addEventListener("input", event => {
