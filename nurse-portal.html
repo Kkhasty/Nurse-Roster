@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nurse Portal | NurseRoster</title>
+  <title>My Nurse Portal | NurseRoster</title>
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -57,12 +57,14 @@
       text-decoration: none;
     }
 
-    .nav-item:hover { background: #24445f; color: white; }
-
+    .nav-item:hover,
     .nav-item.active {
       background: #24445f;
-      border-left: 3px solid #39c6b0;
       color: white;
+    }
+
+    .nav-item.active {
+      border-left: 3px solid #39c6b0;
     }
 
     .sidebar-bottom {
@@ -135,7 +137,12 @@
     }
 
     h1 { font-size: 26px; margin: 0 0 8px; }
-    .subtitle { color: #718096; font-size: 14px; margin: 0; }
+
+    .subtitle {
+      color: #718096;
+      font-size: 14px;
+      margin: 0;
+    }
 
     .card {
       background: white;
@@ -143,6 +150,7 @@
       border-radius: 10px;
       padding: 22px;
       margin-bottom: 22px;
+      scroll-margin-top: 20px;
     }
 
     .card h2 { font-size: 17px; margin: 0 0 18px; }
@@ -167,7 +175,10 @@
       margin: 0 0 10px;
     }
 
-    .summary-card strong { font-size: 25px; color: #142b43; }
+    .summary-card strong {
+      font-size: 25px;
+      color: #142b43;
+    }
 
     .form-grid {
       display: grid;
@@ -176,6 +187,7 @@
     }
 
     .form-group { margin-bottom: 15px; }
+
     .form-group.full { grid-column: 1 / -1; }
 
     label {
@@ -215,7 +227,11 @@
     }
 
     .primary-btn:hover { background: #06695d; }
-    .primary-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .primary-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
 
     .table-wrap { overflow-x: auto; }
 
@@ -262,10 +278,59 @@
       margin-bottom: 16px;
     }
 
-    .message.success { display: block; background: #e6f5ee; color: #176b48; }
-    .message.error { display: block; background: #fdeaea; color: #a52a2a; }
-    .empty { color: #718096; font-size: 13px; padding: 18px 0; }
-    .profile-note { color: #718096; font-size: 13px; line-height: 1.6; }
+    .message.success {
+      display: block;
+      background: #e6f5ee;
+      color: #176b48;
+    }
+
+    .message.error {
+      display: block;
+      background: #fdeaea;
+      color: #a52a2a;
+    }
+
+    .empty {
+      color: #718096;
+      font-size: 13px;
+      padding: 18px 0;
+    }
+
+    .profile-note {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .notification-item {
+      padding: 15px 0;
+      border-bottom: 1px solid #edf1f5;
+    }
+
+    .notification-item:last-child { border-bottom: 0; }
+
+    .notification-item strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .notification-item p {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 7px;
+    }
+
+    .notification-item small {
+      color: #91a3b6;
+      font-size: 11px;
+    }
+
+    .notification-unread {
+      border-left: 3px solid #39c6b0;
+      padding-left: 12px;
+    }
 
     @media (max-width: 750px) {
       .app-layout { display: block; }
@@ -284,41 +349,36 @@
 </head>
 
 <body>
+
 <div class="app-layout">
 
   <aside class="sidebar">
-    <a href="dashboard.html" class="brand">Nurse<span>Roster</span></a>
+    <a href="nurse-portal.html" class="brand">Nurse<span>Roster</span></a>
 
     <nav>
-      <div class="nav-label">WORKSPACE</div>
-      <a href="dashboard.html" class="nav-item">Dashboard</a>
-      <a href="staff.html" class="nav-item">Staff management</a>
-      <a href="departments.html" class="nav-item">Departments & wards</a>
-      <a href="shifts.html" class="nav-item">Shift management</a>
-      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
-      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-      <a href="nurse-portal.html" class="nav-item active">Nurse portal</a>
+      <div class="nav-label">MY WORKSPACE</div>
+      <a href="#overview" class="nav-item active">My Dashboard</a>
+      <a href="#schedule" class="nav-item">My Duty Schedule</a>
 
-      <div class="nav-label">SCHEDULING</div>
-      <a href="rosters.html" class="nav-item">Duty rosters</a>
-      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
-      <a href="leave-management.html" class="nav-item">Leave management</a>
+      <div class="nav-label">MY REQUESTS</div>
+      <a href="#leave" class="nav-item">Leave Applications</a>
+      <a href="#availability" class="nav-item">My Availability</a>
 
-      <div class="nav-label">ADMINISTRATION</div>
-      <a href="reports.html" class="nav-item">Reports</a>
-      <a href="notifications.html" class="nav-item">Notifications</a>
-      <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
+      <div class="nav-label">COMMUNICATION</div>
+      <a href="#notifications" class="nav-item">Notifications</a>
     </nav>
 
     <div class="sidebar-bottom">
       NurseRoster<br>
-      Staff scheduling and workforce management
+      Your personal nursing workspace
     </div>
   </aside>
 
   <main class="main-area">
+
     <header class="topbar">
       <div class="topbar-title">Nurse Portal</div>
+
       <div class="user-area">
         <div class="avatar" id="userAvatar">N</div>
         <span id="userName">Loading...</span>
@@ -327,10 +387,13 @@
     </header>
 
     <section class="content">
-      <div class="page-heading">
+
+      <div id="overview" class="page-heading">
         <div>
           <h1>My Nurse Portal</h1>
-          <p class="subtitle">View your duties, submit leave applications and manage your availability.</p>
+          <p class="subtitle">
+            View your duties, submit leave applications and manage your availability.
+          </p>
         </div>
       </div>
 
@@ -341,18 +404,21 @@
           <p>My Duty Assignments</p>
           <strong id="assignmentCount">0</strong>
         </div>
+
         <div class="summary-card">
           <p>Pending Leave Applications</p>
           <strong id="pendingLeaveCount">0</strong>
         </div>
+
         <div class="summary-card">
           <p>Approved Leave Applications</p>
           <strong id="approvedLeaveCount">0</strong>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="schedule">
         <h2>My Duty Schedule</h2>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -363,6 +429,7 @@
                 <th>Notes</th>
               </tr>
             </thead>
+
             <tbody id="scheduleTable">
               <tr><td colspan="4" class="empty">Loading your schedule...</td></tr>
             </tbody>
@@ -370,12 +437,16 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="leave">
         <h2>Submit a Leave Application</h2>
-        <p class="profile-note">Your application will be sent to facility management for review.</p>
+
+        <p class="profile-note">
+          Your application will be sent to facility management for review.
+        </p>
 
         <form id="leaveForm">
           <div class="form-grid">
+
             <div class="form-group">
               <label for="leaveType">Leave Type</label>
               <select id="leaveType" required>
@@ -402,15 +473,22 @@
 
             <div class="form-group full">
               <label for="leaveReason">Reason for Leave</label>
-              <textarea id="leaveReason" placeholder="Enter the reason for your leave application..." required></textarea>
+              <textarea id="leaveReason"
+                placeholder="Enter the reason for your leave application..."
+                required></textarea>
             </div>
+
           </div>
-          <button type="submit" class="primary-btn" id="leaveSubmitBtn">Submit Leave Application</button>
+
+          <button type="submit" class="primary-btn" id="leaveSubmitBtn">
+            Submit Leave Application
+          </button>
         </form>
       </div>
 
       <div class="card">
         <h2>My Leave Applications</h2>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -422,6 +500,7 @@
                 <th>Status</th>
               </tr>
             </thead>
+
             <tbody id="leaveTable">
               <tr><td colspan="5" class="empty">Loading leave applications...</td></tr>
             </tbody>
@@ -429,12 +508,18 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="availability">
         <h2>Record My Availability</h2>
-        <p class="profile-note">Tell management whether you are available, unavailable or prefer to work on a particular date. Availability is a preference and does not automatically change your published roster.</p>
+
+        <p class="profile-note">
+          Tell management whether you are available, unavailable or prefer
+          to work on a particular date. Availability is a preference and
+          does not automatically change your published roster.
+        </p>
 
         <form id="availabilityForm">
           <div class="form-grid">
+
             <div class="form-group">
               <label for="availabilityDate">Date</label>
               <input type="date" id="availabilityDate" required>
@@ -452,16 +537,21 @@
 
             <div class="form-group full">
               <label for="availabilityNotes">Notes (Optional)</label>
-              <textarea id="availabilityNotes" placeholder="Add any additional information..."></textarea>
+              <textarea id="availabilityNotes"
+                placeholder="Add any additional information..."></textarea>
             </div>
+
           </div>
 
-          <button type="submit" class="primary-btn" id="availabilitySubmitBtn">Save Availability</button>
+          <button type="submit" class="primary-btn" id="availabilitySubmitBtn">
+            Save Availability
+          </button>
         </form>
       </div>
 
       <div class="card">
         <h2>My Recorded Availability</h2>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -471,6 +561,7 @@
                 <th>Notes</th>
               </tr>
             </thead>
+
             <tbody id="availabilityTable">
               <tr><td colspan="3" class="empty">Loading availability records...</td></tr>
             </tbody>
@@ -478,7 +569,18 @@
         </div>
       </div>
 
+      <div class="card" id="notifications">
+        <h2>My Notifications</h2>
+        <div id="notificationList">
+          <p class="empty">Loading notifications...</p>
+        </div>
+        <p class="profile-note">
+          Notifications are displayed here. Read status is managed by the system.
+        </p>
+      </div>
+
       <p class="profile-note" id="profileStatus"></p>
+
     </section>
   </main>
 </div>
@@ -511,6 +613,7 @@
 
   function formatDate(value) {
     if (!value) return "—";
+
     return new Date(value + "T00:00:00").toLocaleDateString(undefined, {
       day: "numeric",
       month: "short",
@@ -519,8 +622,13 @@
   }
 
   function statusBadge(status) {
-    const safeStatus = escapeHTML(status || "pending");
-    return `<span class="status ${safeStatus.toLowerCase()}">${safeStatus}</span>`;
+    const allowed = ["pending", "approved", "rejected",
+      "available", "unavailable", "preferred"];
+
+    const safeStatus = String(status || "pending").toLowerCase();
+    const cssClass = allowed.includes(safeStatus) ? safeStatus : "pending";
+
+    return `<span class="status ${cssClass}">${escapeHTML(status || "pending")}</span>`;
   }
 
   async function initializePortal() {
@@ -529,7 +637,7 @@
         await supabaseClient.auth.getUser();
 
       if (authError || !authData.user) {
-        window.location.href = "login.html";
+        window.location.href = "nurse-login.html";
         return;
       }
 
@@ -538,18 +646,22 @@
       const { data: memberships, error: membershipError } =
         await supabaseClient
           .from("facility_members")
-          .select("facility_id")
+          .select("facility_id, role")
           .eq("user_id", currentUser.id);
 
       if (membershipError) throw membershipError;
 
-      if (!memberships || memberships.length === 0) {
-        document.getElementById("profileStatus").textContent =
-          "Your account is not linked to a facility.";
+      const nurseMembership = (memberships || []).find(
+        item => item.role === "nurse"
+      );
+
+      if (!nurseMembership) {
+        await supabaseClient.auth.signOut();
+        window.location.href = "nurse-login.html";
         return;
       }
 
-      currentFacilityId = memberships[0].facility_id;
+      currentFacilityId = nurseMembership.facility_id;
 
       const { data: nurse, error: nurseError } =
         await supabaseClient
@@ -562,11 +674,10 @@
       if (nurseError) throw nurseError;
 
       if (!nurse) {
-        document.getElementById("profileStatus").textContent =
-          "No nurse profile is linked to your login account yet. Please ask facility management to link your staff record to your user profile.";
-        document.getElementById("userName").textContent =
-          currentUser.email || "User";
-        document.getElementById("userAvatar").textContent = "U";
+        showMessage(
+          "Your nurse staff record could not be found. Please contact your facility administrator.",
+          "error"
+        );
         disablePortalForms();
         return;
       }
@@ -574,6 +685,7 @@
       currentNurseId = nurse.id;
 
       const fullName = nurse.full_name || currentUser.email || "Nurse";
+
       document.getElementById("userName").textContent = fullName;
       document.getElementById("userAvatar").textContent =
         fullName.trim().charAt(0).toUpperCase();
@@ -584,7 +696,8 @@
       await Promise.all([
         loadSchedule(),
         loadLeaveApplications(),
-        loadAvailability()
+        loadAvailability(),
+        loadNotifications()
       ]);
 
     } catch (error) {
@@ -594,8 +707,10 @@
   }
 
   function disablePortalForms() {
-    document.querySelectorAll("#leaveForm input, #leaveForm select, #leaveForm textarea, #leaveForm button, #availabilityForm input, #availabilityForm select, #availabilityForm textarea, #availabilityForm button")
-      .forEach(element => element.disabled = true);
+    document.querySelectorAll(
+      "#leaveForm input, #leaveForm select, #leaveForm textarea, #leaveForm button, " +
+      "#availabilityForm input, #availabilityForm select, #availabilityForm textarea, #availabilityForm button"
+    ).forEach(element => element.disabled = true);
   }
 
   async function loadSchedule() {
@@ -614,7 +729,8 @@
       (assignments || []).length;
 
     if (!assignments || assignments.length === 0) {
-      table.innerHTML = '<tr><td colspan="4" class="empty">No duty assignments found.</td></tr>';
+      table.innerHTML =
+        '<tr><td colspan="4" class="empty">No duty assignments found.</td></tr>';
       return;
     }
 
@@ -629,6 +745,7 @@
         .from("shifts")
         .select("id, name")
         .in("id", shiftIds);
+
       if (result.error) throw result.error;
       shifts = result.data || [];
     }
@@ -638,6 +755,7 @@
         .from("roster_periods")
         .select("id, name")
         .in("id", periodIds);
+
       if (result.error) throw result.error;
       periods = result.data || [];
     }
@@ -676,7 +794,8 @@
       applications.filter(item => item.status === "approved").length;
 
     if (!applications.length) {
-      table.innerHTML = '<tr><td colspan="5" class="empty">You have not submitted any leave applications.</td></tr>';
+      table.innerHTML =
+        '<tr><td colspan="5" class="empty">You have not submitted any leave applications.</td></tr>';
       return;
     }
 
@@ -704,7 +823,8 @@
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      table.innerHTML = '<tr><td colspan="3" class="empty">No availability records found.</td></tr>';
+      table.innerHTML =
+        '<tr><td colspan="3" class="empty">No availability records found.</td></tr>';
       return;
     }
 
@@ -714,6 +834,39 @@
         <td>${statusBadge(item.availability_status)}</td>
         <td>${escapeHTML(item.notes || "—")}</td>
       </tr>
+    `).join("");
+  }
+
+  async function loadNotifications() {
+    const container = document.getElementById("notificationList");
+
+    const { data, error } = await supabaseClient
+      .from("notifications")
+      .select("id, title, message, notification_type, is_read, created_at")
+      .eq("facility_id", currentFacilityId)
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML =
+        '<p class="empty">You do not have any notifications yet.</p>';
+      return;
+    }
+
+    container.innerHTML = data.map(item => `
+      <div class="notification-item ${item.is_read ? "" : "notification-unread"}">
+        <strong>${escapeHTML(item.title)}</strong>
+        <p>${escapeHTML(item.message)}</p>
+        <small>
+          ${escapeHTML(item.notification_type || "General")} ·
+          ${item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : ""}
+          · ${item.is_read ? "Read" : "Unread"}
+        </small>
+      </div>
     `).join("");
   }
 
@@ -778,7 +931,8 @@
     button.textContent = "Saving...";
 
     try {
-      const availabilityDate = document.getElementById("availabilityDate").value;
+      const availabilityDate =
+        document.getElementById("availabilityDate").value;
 
       const { error } = await supabaseClient
         .from("nurse_availability")
@@ -786,8 +940,10 @@
           facility_id: currentFacilityId,
           nurse_id: currentNurseId,
           availability_date: availabilityDate,
-          availability_status: document.getElementById("availabilityStatus").value,
-          notes: document.getElementById("availabilityNotes").value.trim() || null
+          availability_status:
+            document.getElementById("availabilityStatus").value,
+          notes:
+            document.getElementById("availabilityNotes").value.trim() || null
         }, {
           onConflict: "nurse_id,availability_date"
         });
@@ -808,17 +964,30 @@
   });
 
   document.getElementById("logoutBtn").addEventListener("click", async function() {
+    this.disabled = true;
+
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
       showMessage(error.message, "error");
+      this.disabled = false;
       return;
     }
 
-    window.location.href = "login.html";
+    window.location.href = "nurse-login.html";
+  });
+
+  document.querySelectorAll(".sidebar .nav-item").forEach(link => {
+    link.addEventListener("click", function() {
+      document.querySelectorAll(".sidebar .nav-item")
+        .forEach(item => item.classList.remove("active"));
+
+      this.classList.add("active");
+    });
   });
 
   initializePortal();
 </script>
+
 </body>
 </html>
