@@ -8,199 +8,305 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    .page-content {
-      padding: 30px;
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #172b4d;
+      font-family: Arial, sans-serif;
     }
 
-    .page-heading {
-      margin-bottom: 25px;
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #10243e;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
     }
 
-    .page-heading h1 {
-      margin-bottom: 8px;
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 35px;
     }
 
-    .requirements-card {
-      background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      margin-bottom: 25px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    .brand span { color: #25c2a0; }
+
+    .nav-label {
+      color: #94a8c1;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin: 25px 10px 12px;
     }
 
-    .requirements-form {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .form-group label {
-      font-weight: 600;
+    .nav-item {
+      display: block;
+      padding: 12px;
+      color: #d6e1ee;
+      text-decoration: none;
+      border-radius: 7px;
+      margin-bottom: 5px;
       font-size: 14px;
     }
 
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #d8dee8;
-      border-radius: 7px;
-      font-size: 14px;
-    }
-
-    .form-actions {
-      grid-column: 1 / -1;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .primary-btn,
-    .secondary-btn,
-    .edit-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 11px 18px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .primary-btn {
-      background: #087f8c;
+    .nav-item:hover,
+    .nav-item.active {
+      background: #1e3a59;
       color: white;
     }
 
-    .secondary-btn {
-      background: #e9edf3;
-      color: #263449;
+    .nav-item.active { border-left: 3px solid #25c2a0; }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
     }
 
-    .edit-btn {
-      background: #e7f3f5;
-      color: #087f8c;
-      padding: 7px 12px;
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 15px;
     }
 
-    .table-wrapper {
-      overflow-x: auto;
+    .topbar h1 { margin: 0 0 7px; font-size: 25px; }
+
+    .muted { color: #718096; font-size: 14px; }
+
+    .user-info {
+      color: #50627a;
+      font-size: 13px;
+      text-align: right;
     }
 
-    .requirements-table {
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px rgba(20, 45, 75, .05);
+      min-width: 0;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .panel-description {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .form-group { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    input, select {
       width: 100%;
-      border-collapse: collapse;
-      min-width: 650px;
-    }
-
-    .requirements-table th,
-    .requirements-table td {
-      padding: 14px;
-      border-bottom: 1px solid #edf0f4;
-      text-align: left;
+      padding: 11px 12px;
+      border: 1px solid #dce3ec;
+      border-radius: 7px;
       font-size: 14px;
+      color: #172b4d;
+      background: white;
     }
 
-    .requirements-table th {
-      background: #f7f9fc;
-      color: #344054;
+    input:focus, select:focus {
+      outline: none;
+      border-color: #20a88c;
+      box-shadow: 0 0 0 3px rgba(32,168,140,.1);
+    }
+
+    .btn {
+      border: none;
+      padding: 11px 17px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #087f70;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #066c60; }
+
+    .btn-primary:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e8edf4;
+      color: #33465e;
+    }
+
+    .btn-small {
+      padding: 7px 11px;
+      font-size: 12px;
+      margin: 2px;
     }
 
     .message {
-      margin-top: 15px;
-      font-size: 14px;
+      padding: 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
     }
 
-    .empty-message {
-      padding: 20px;
-      color: #667085;
+    .success { background: #e5f7ef; color: #14734c; }
+    .error { background: #fdecec; color: #b42318; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 570px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      font-size: 11px;
+      text-transform: uppercase;
+      background: #f8fafc;
+    }
+
+    .empty {
       text-align: center;
+      color: #718096;
+      padding: 35px 10px;
     }
 
-    .page-note {
-      color: #667085;
-      font-size: 14px;
+    .status-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #718096;
       line-height: 1.6;
-      margin-top: 12px;
     }
 
-    @media (max-width: 650px) {
-      .page-content {
-        padding: 18px;
-      }
+    @media(max-width: 950px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
 
-      .requirements-form {
-        grid-template-columns: 1fr;
+    @media(max-width: 650px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; padding: 18px; }
+      .brand { margin-bottom: 15px; }
+      .main { padding: 18px; }
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
       }
+      .user-info { text-align: left; }
     }
   </style>
 </head>
 
 <body>
 
-<div class="app-layout">
+<div class="layout">
 
   <aside class="sidebar">
-    <div class="sidebar-header">
-      <h2>NurseRoster</h2>
-      <p id="facilityName">Loading facility...</p>
-    </div>
+    <div class="brand">Nurse<span>Roster</span></div>
 
-    <nav class="sidebar-nav">
-      <a href="dashboard.html" class="nav-item">Dashboard</a>
-      <a href="staff.html" class="nav-item">Staff management</a>
-      <a href="departments.html" class="nav-item">Departments & wards</a>
-     <a href="shifts.html" class="nav-item">Shift management</a>
-<a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
-      <a href="staffing-requirements.html" class="nav-item active">Staffing requirements</a>
-      <a href="rosters.html" class="nav-item">Duty rosters</a>
-    </nav>
+    <div class="nav-label">Main menu</div>
 
-    <div class="sidebar-footer">
-      <p id="userName"></p>
-      <button id="signOutBtn" class="secondary-btn">Sign out</button>
-    </div>
+    <a href="dashboard.html" class="nav-item">Dashboard</a>
+    <a href="staff.html" class="nav-item">Staff management</a>
+    <a href="departments.html" class="nav-item">Departments & wards</a>
+    <a href="shifts.html" class="nav-item">Shift management</a>
+    <a href="staffing-requirements.html" class="nav-item active">Staffing requirements</a>
+
+    <div class="nav-label">Scheduling</div>
+    <a href="rosters.html" class="nav-item">Duty rosters</a>
+    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+
+    <div class="nav-label">Administration</div>
+    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
+    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
+    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+
+    <div class="nav-label">Account</div>
+    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
   </aside>
 
-  <main class="main-content">
-    <div class="page-content">
+  <main class="main">
 
-      <div class="page-heading">
+    <header class="topbar">
+      <div>
         <h1>Staffing Requirements</h1>
-        <p>Configure the number of nurses required for each ward and shift.</p>
+        <div class="muted">
+          Configure the minimum nursing staff required for each ward and shift.
+        </div>
       </div>
 
-      <section class="requirements-card">
+      <div class="user-info">
+        <div id="facilityName">Loading facility...</div>
+        <div id="userName">Loading user...</div>
+      </div>
+    </header>
+
+    <div class="content-grid">
+
+      <section class="panel">
         <h2 id="formTitle">Add staffing requirement</h2>
 
-        <p class="page-note">
+        <div class="panel-description">
           Each healthcare facility can define its own staffing levels.
-          Select a ward, shift, minimum number of nurses and the applicable day.
-          Choose "Every day" when the same requirement applies throughout the week.
-        </p>
+          Select a ward, shift, applicable day and minimum number of nurses.
+        </div>
 
-        <form id="requirementForm" class="requirements-form">
+        <div id="formMessage" class="message"></div>
+
+        <form id="requirementForm">
 
           <div class="form-group">
-            <label for="wardSelect">Ward</label>
+            <label for="wardSelect">Ward *</label>
             <select id="wardSelect" required>
-              <option value="">Choose a ward</option>
+              <option value="">Loading wards...</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="shiftSelect">Shift</label>
+            <label for="shiftSelect">Shift *</label>
             <select id="shiftSelect" required>
-              <option value="">Choose a shift</option>
+              <option value="">Loading shifts...</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="daySelect">Applicable day</label>
+            <label for="daySelect">Applicable day *</label>
             <select id="daySelect" required>
               <option value="all">Every day</option>
               <option value="0">Sunday</option>
@@ -214,7 +320,7 @@
           </div>
 
           <div class="form-group">
-            <label for="minimumNurses">Minimum nurses required</label>
+            <label for="minimumNurses">Minimum nurses required *</label>
             <input
               type="number"
               id="minimumNurses"
@@ -225,57 +331,63 @@
             >
           </div>
 
-          <div class="form-actions">
-            <button type="submit" class="primary-btn" id="saveBtn">
-              Save requirement
-            </button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">
+            Save requirement
+          </button>
 
-            <button type="button" class="secondary-btn" id="cancelBtn" hidden>
-              Cancel edit
-            </button>
-          </div>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="cancelBtn"
+            style="display:none; width:100%; margin-top:9px;"
+          >
+            Cancel editing
+          </button>
 
         </form>
 
-        <p id="formMessage" class="message"></p>
+        <div class="status-note">
+          Staffing requirements are configured independently by each facility.
+          They will guide the automatic roster generator.
+        </div>
       </section>
 
-      <section class="requirements-card">
+      <section class="panel">
         <h2>Configured requirements</h2>
 
-        <p class="page-note">
-          These requirements will be used when generating duty rosters.
-          Requirements are specific to your facility.
-        </p>
+        <div class="panel-description">
+          All staffing requirements registered for your healthcare facility.
+        </div>
 
-        <div class="table-wrapper">
-          <table class="requirements-table">
+        <div class="table-wrap">
+          <table>
             <thead>
               <tr>
                 <th>Ward</th>
                 <th>Shift</th>
                 <th>Applicable day</th>
                 <th>Minimum nurses</th>
-                <th>Action</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody id="requirementsTableBody">
               <tr>
-                <td colspan="5" class="empty-message">
-                  Loading requirements...
-                </td>
+                <td colspan="5" class="empty">Loading requirements...</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p id="tableMessage" class="message"></p>
+        <div class="status-note">
+          You can edit an existing requirement whenever your facility's
+          staffing needs change.
+        </div>
       </section>
 
     </div>
-  </main>
 
+  </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -335,37 +447,43 @@
       currentFacilityId = memberships[0].facility_id;
       currentRole = memberships[0].role;
 
-      if (!["super_admin", "nurse_in_charge", "assistant_in_charge"].includes(currentRole)) {
-        document.querySelector(".main-content").innerHTML =
-          "<div class='page-content'><h2>Access restricted</h2><p>You do not have permission to manage staffing requirements.</p></div>";
+      const allowedRoles = [
+        "super_admin",
+        "nurse_in_charge",
+        "assistant_in_charge"
+      ];
+
+      if (!allowedRoles.includes(currentRole)) {
+        alert("You do not have permission to manage staffing requirements.");
+        window.location.href = "dashboard.html";
         return;
       }
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name")
+          .eq("id", currentFacilityId)
+          .single();
+
+      if (facilityError) throw facilityError;
+
+      document.getElementById("facilityName").textContent = facility.name;
 
       document.getElementById("userName").textContent =
         user.user_metadata?.full_name || user.email;
 
-      await loadFacilityName();
       await loadWards();
       await loadShifts();
       await loadRequirements();
 
     } catch (error) {
       console.error("Page initialization error:", error);
-      document.getElementById("tableMessage").textContent =
-        "Unable to load the page: " + error.message;
+      showMessage(
+        "Unable to load staffing requirements: " + error.message,
+        "error"
+      );
     }
-  }
-
-  async function loadFacilityName() {
-    const { data, error } = await supabaseClient
-      .from("facilities")
-      .select("name")
-      .eq("id", currentFacilityId)
-      .single();
-
-    if (error) throw error;
-
-    document.getElementById("facilityName").textContent = data.name;
   }
 
   async function loadWards() {
@@ -411,13 +529,14 @@
         shift.name + " (" +
         shift.start_time.slice(0, 5) + "–" +
         shift.end_time.slice(0, 5) + ")";
+
       select.appendChild(option);
     });
   }
 
   async function loadRequirements() {
     tableBody.innerHTML =
-      '<tr><td colspan="5" class="empty-message">Loading requirements...</td></tr>';
+      '<tr><td colspan="5" class="empty">Loading requirements...</td></tr>';
 
     const { data, error } = await supabaseClient
       .from("staffing_requirements")
@@ -436,7 +555,7 @@
 
     if (requirements.length === 0) {
       tableBody.innerHTML =
-        '<tr><td colspan="5" class="empty-message">No staffing requirements configured yet.</td></tr>';
+        '<tr><td colspan="5" class="empty">No staffing requirements configured yet.</td></tr>';
       return;
     }
 
@@ -465,8 +584,9 @@
       const editButton = document.createElement("button");
 
       editButton.type = "button";
-      editButton.className = "edit-btn";
+      editButton.className = "btn btn-secondary btn-small";
       editButton.textContent = "Edit";
+
       editButton.addEventListener("click", () => {
         editRequirement(requirement.id);
       });
@@ -485,6 +605,12 @@
     });
   }
 
+  function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+    formMessage.style.display = "block";
+  }
+
   function editRequirement(id) {
     const requirement = requirements.find(item => item.id === id);
 
@@ -494,6 +620,7 @@
 
     document.getElementById("wardSelect").value = requirement.ward_id;
     document.getElementById("shiftSelect").value = requirement.shift_id;
+
     document.getElementById("daySelect").value =
       requirement.day_of_week === null
         ? "all"
@@ -506,8 +633,9 @@
       "Edit staffing requirement";
 
     saveBtn.textContent = "Update requirement";
-    cancelBtn.hidden = false;
-    formMessage.textContent = "";
+    cancelBtn.style.display = "block";
+
+    formMessage.style.display = "none";
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -520,33 +648,33 @@
       "Add staffing requirement";
 
     saveBtn.textContent = "Save requirement";
-    cancelBtn.hidden = true;
-    formMessage.textContent = "";
+    cancelBtn.style.display = "none";
+    formMessage.style.display = "none";
   }
 
   cancelBtn.addEventListener("click", resetForm);
 
-  form.addEventListener("submit", async function(event) {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-
-    formMessage.textContent = "Saving requirement...";
 
     const wardId = document.getElementById("wardSelect").value;
     const shiftId = document.getElementById("shiftSelect").value;
     const dayValue = document.getElementById("daySelect").value;
+
     const minimumNurses = Number(
       document.getElementById("minimumNurses").value
     );
 
     if (!Number.isInteger(minimumNurses) || minimumNurses < 0) {
-      formMessage.textContent =
-        "Enter a valid whole number of zero or more.";
+      showMessage(
+        "Enter a valid whole number of zero or more.",
+        "error"
+      );
       return;
     }
 
-    const dayOfWeek = dayValue === "all"
-      ? null
-      : Number(dayValue);
+    const dayOfWeek =
+      dayValue === "all" ? null : Number(dayValue);
 
     const duplicate = requirements.find(item =>
       item.id !== editingRequirementId &&
@@ -556,8 +684,10 @@
     );
 
     if (duplicate) {
-      formMessage.textContent =
-        "A requirement already exists for this ward, shift and day. Please edit the existing requirement instead.";
+      showMessage(
+        "A requirement already exists for this ward, shift and day. Please edit the existing requirement.",
+        "error"
+      );
       return;
     }
 
@@ -570,6 +700,7 @@
     };
 
     saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
 
     try {
       let result;
@@ -588,23 +719,33 @@
 
       if (result.error) throw result.error;
 
+      const successMessage = editingRequirementId
+        ? "Staffing requirement updated successfully."
+        : "Staffing requirement saved successfully.";
+
       resetForm();
       await loadRequirements();
 
-      formMessage.textContent =
-        "Staffing requirement saved successfully.";
+      showMessage(successMessage, "success");
 
     } catch (error) {
       console.error("Save requirement error:", error);
-      formMessage.textContent =
-        "Unable to save requirement: " + error.message;
+
+      showMessage(
+        "Unable to save requirement: " + error.message,
+        "error"
+      );
 
     } finally {
       saveBtn.disabled = false;
+      saveBtn.textContent = editingRequirementId
+        ? "Update requirement"
+        : "Save requirement";
     }
   });
 
-  document.getElementById("signOutBtn").addEventListener("click", async () => {
+  document.getElementById("logoutBtn").addEventListener("click", async event => {
+    event.preventDefault();
     await supabaseClient.auth.signOut();
     window.location.href = "login.html";
   });
