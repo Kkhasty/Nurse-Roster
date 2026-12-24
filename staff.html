@@ -33,6 +33,11 @@
       margin: 0 0 40px 8px;
     }
 
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
     .brand span { color: #39c6b0; }
 
     .nav-label {
@@ -51,6 +56,12 @@
       color: #d5e0ea;
       font-size: 14px;
       text-decoration: none;
+      transition: background .2s;
+    }
+
+    .nav-item:hover:not(.disabled) {
+      background: #1c3a55;
+      color: white;
     }
 
     .nav-item.active {
@@ -322,12 +333,19 @@
       .layout { display: block; }
       .sidebar { width: 100%; padding: 17px; }
       .brand { margin: 0 0 15px 5px; }
+
       .sidebar nav {
         display: flex;
         flex-wrap: wrap;
         gap: 5px;
       }
-      .nav-label { display: none; }
+
+      .nav-label {
+        display: block;
+        width: 100%;
+        margin: 15px 5px 5px;
+      }
+
       .nav-item { padding: 9px; margin: 0; }
       .topbar { padding: 0 18px; height: 65px; }
       .content { padding: 24px 18px; }
@@ -345,17 +363,22 @@
 
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
 
     <nav>
       <div class="nav-label">WORKSPACE</div>
       <a href="dashboard.html" class="nav-item">Dashboard</a>
       <a href="staff.html" class="nav-item active">Staff management</a>
       <a href="departments.html" class="nav-item">Departments & wards</a>
-    <a href="shifts.html" class="nav-item">Shift management</a>
-<a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-    <a href="rosters.html" class="nav-item">Duty rosters</a>
+
+      <div class="nav-label">SCHEDULING</div>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster Rules & Settings</a>
       <span class="nav-item disabled">Leave management</span>
 
       <div class="nav-label">ADMINISTRATION</div>
@@ -486,7 +509,7 @@
   </main>
 </div>
 
-<!-- Staff profile window: placed before JavaScript so its elements exist -->
+<!-- Staff profile window -->
 <div id="staffProfileModal" class="modal" hidden>
   <div class="modal-content">
     <div class="modal-header">
@@ -778,11 +801,9 @@
 
     } finally {
       saveBtn.disabled = false;
-      if (!editingStaffId) {
-        saveBtn.textContent = "Save staff member";
-      } else {
-        saveBtn.textContent = "Update staff member";
-      }
+      saveBtn.textContent = editingStaffId
+        ? "Update staff member"
+        : "Save staff member";
     }
   });
 
