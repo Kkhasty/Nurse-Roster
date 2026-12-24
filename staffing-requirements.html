@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staffing Requirements | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .page-content {
+      padding: 30px;
+    }
+
+    .page-heading {
+      margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+      margin-bottom: 8px;
+    }
+
+    .requirements-card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+
+    .requirements-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d8dee8;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .edit-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      background: #087f8c;
+      color: white;
+    }
+
+    .secondary-btn {
+      background: #e9edf3;
+      color: #263449;
+    }
+
+    .edit-btn {
+      background: #e7f3f5;
+      color: #087f8c;
+      padding: 7px 12px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .requirements-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    .requirements-table th,
+    .requirements-table td {
+      padding: 14px;
+      border-bottom: 1px solid #edf0f4;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .requirements-table th {
+      background: #f7f9fc;
+      color: #344054;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .empty-message {
+      padding: 20px;
+      color: #667085;
+      text-align: center;
+    }
+
+    .page-note {
+      color: #667085;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .page-content {
+        padding: 18px;
+      }
+
+      .requirements-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>NurseRoster</h2>
+      <p id="facilityName">Loading facility...</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item active">Staffing requirements</a>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p id="userName"></p>
+      <button id="signOutBtn" class="secondary-btn">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-content">
+
+      <div class="page-heading">
+        <h1>Staffing Requirements</h1>
+        <p>Configure the number of nurses required for each ward and shift.</p>
+      </div>
+
+      <section class="requirements-card">
+        <h2 id="formTitle">Add staffing requirement</h2>
+
+        <p class="page-note">
+          Each healthcare facility can define its own staffing levels.
+          Select a ward, shift, minimum number of nurses and the applicable day.
+          Choose "Every day" when the same requirement applies throughout the week.
+        </p>
+
+        <form id="requirementForm" class="requirements-form">
+
+          <div class="form-group">
+            <label for="wardSelect">Ward</label>
+            <select id="wardSelect" required>
+              <option value="">Choose a ward</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="shiftSelect">Shift</label>
+            <select id="shiftSelect" required>
+              <option value="">Choose a shift</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="daySelect">Applicable day</label>
+            <select id="daySelect" required>
+              <option value="all">Every day</option>
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="minimumNurses">Minimum nurses required</label>
+            <input
+              type="number"
+              id="minimumNurses"
+              min="0"
+              step="1"
+              required
+              placeholder="Enter number of nurses"
+            >
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" id="saveBtn">
+              Save requirement
+            </button>
+
+            <button type="button" class="secondary-btn" id="cancelBtn" hidden>
+              Cancel edit
+            </button>
+          </div>
+
+        </form>
+
+        <p id="formMessage" class="message"></p>
+      </section>
+
+      <section class="requirements-card">
+        <h2>Configured requirements</h2>
+
+        <p class="page-note">
+          These requirements will be used when generating duty rosters.
+          Requirements are specific to your facility.
+        </p>
+
+        <div class="table-wrapper">
+          <table class="requirements-table">
+            <thead>
+              <tr>
+                <th>Ward</th>
+                <th>Shift</th>
+                <th>Applicable day</th>
+                <th>Minimum nurses</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="requirementsTableBody">
+              <tr>
+                <td colspan="5" class="empty-message">
+                  Loading requirements...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p id="tableMessage" class="message"></p>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let currentRole = null;
+
+  let wards = [];
+  let shifts = [];
+  let requirements = [];
+  let editingRequirementId = null;
+
+  const form = document.getElementById("requirementForm");
+  const formMessage = document.getElementById("formMessage");
+  const tableBody = document.getElementById("requirementsTableBody");
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+
+  const dayNames = {
+    0: "Sunday",
+    1: "Monday",
+    2: "Tuesday",
+    3: "Wednesday",
+    4: "Thursday",
+    5: "Friday",
+    6: "Saturday"
+  };
+
+  async function initializePage() {
+    try {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      if (!["super_admin", "nurse_in_charge", "assistant_in_charge"].includes(currentRole)) {
+        document.querySelector(".main-content").innerHTML =
+          "<div class='page-content'><h2>Access restricted</h2><p>You do not have permission to manage staffing requirements.</p></div>";
+        return;
+      }
+
+      document.getElementById("userName").textContent =
+        user.user_metadata?.full_name || user.email;
+
+      await loadFacilityName();
+      await loadWards();
+      await loadShifts();
+      await loadRequirements();
+
+    } catch (error) {
+      console.error("Page initialization error:", error);
+      document.getElementById("tableMessage").textContent =
+        "Unable to load the page: " + error.message;
+    }
+  }
+
+  async function loadFacilityName() {
+    const { data, error } = await supabaseClient
+      .from("facilities")
+      .select("name")
+      .eq("id", currentFacilityId)
+      .single();
+
+    if (error) throw error;
+
+    document.getElementById("facilityName").textContent = data.name;
+  }
+
+  async function loadWards() {
+    const { data, error } = await supabaseClient
+      .from("wards")
+      .select("id, name, department_id")
+      .eq("facility_id", currentFacilityId)
+      .order("name");
+
+    if (error) throw error;
+
+    wards = data || [];
+
+    const select = document.getElementById("wardSelect");
+    select.innerHTML = '<option value="">Choose a ward</option>';
+
+    wards.forEach(ward => {
+      const option = document.createElement("option");
+      option.value = ward.id;
+      option.textContent = ward.name;
+      select.appendChild(option);
+    });
+  }
+
+  async function loadShifts() {
+    const { data, error } = await supabaseClient
+      .from("shifts")
+      .select("id, name, start_time, end_time")
+      .eq("facility_id", currentFacilityId)
+      .order("name");
+
+    if (error) throw error;
+
+    shifts = data || [];
+
+    const select = document.getElementById("shiftSelect");
+    select.innerHTML = '<option value="">Choose a shift</option>';
+
+    shifts.forEach(shift => {
+      const option = document.createElement("option");
+      option.value = shift.id;
+      option.textContent =
+        shift.name + " (" +
+        shift.start_time.slice(0, 5) + "–" +
+        shift.end_time.slice(0, 5) + ")";
+      select.appendChild(option);
+    });
+  }
+
+  async function loadRequirements() {
+    tableBody.innerHTML =
+      '<tr><td colspan="5" class="empty-message">Loading requirements...</td></tr>';
+
+    const { data, error } = await supabaseClient
+      .from("staffing_requirements")
+      .select("id, ward_id, shift_id, day_of_week, minimum_nurses")
+      .eq("facility_id", currentFacilityId)
+      .order("created_at");
+
+    if (error) throw error;
+
+    requirements = data || [];
+    renderRequirements();
+  }
+
+  function renderRequirements() {
+    tableBody.innerHTML = "";
+
+    if (requirements.length === 0) {
+      tableBody.innerHTML =
+        '<tr><td colspan="5" class="empty-message">No staffing requirements configured yet.</td></tr>';
+      return;
+    }
+
+    requirements.forEach(requirement => {
+      const ward = wards.find(w => w.id === requirement.ward_id);
+      const shift = shifts.find(s => s.id === requirement.shift_id);
+
+      const row = document.createElement("tr");
+
+      const wardCell = document.createElement("td");
+      wardCell.textContent = ward ? ward.name : "Unknown ward";
+
+      const shiftCell = document.createElement("td");
+      shiftCell.textContent = shift ? shift.name : "Unknown shift";
+
+      const dayCell = document.createElement("td");
+      dayCell.textContent =
+        requirement.day_of_week === null
+          ? "Every day"
+          : dayNames[requirement.day_of_week];
+
+      const numberCell = document.createElement("td");
+      numberCell.textContent = requirement.minimum_nurses;
+
+      const actionCell = document.createElement("td");
+      const editButton = document.createElement("button");
+
+      editButton.type = "button";
+      editButton.className = "edit-btn";
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", () => {
+        editRequirement(requirement.id);
+      });
+
+      actionCell.appendChild(editButton);
+
+      row.append(
+        wardCell,
+        shiftCell,
+        dayCell,
+        numberCell,
+        actionCell
+      );
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  function editRequirement(id) {
+    const requirement = requirements.find(item => item.id === id);
+
+    if (!requirement) return;
+
+    editingRequirementId = id;
+
+    document.getElementById("wardSelect").value = requirement.ward_id;
+    document.getElementById("shiftSelect").value = requirement.shift_id;
+    document.getElementById("daySelect").value =
+      requirement.day_of_week === null
+        ? "all"
+        : String(requirement.day_of_week);
+
+    document.getElementById("minimumNurses").value =
+      requirement.minimum_nurses;
+
+    document.getElementById("formTitle").textContent =
+      "Edit staffing requirement";
+
+    saveBtn.textContent = "Update requirement";
+    cancelBtn.hidden = false;
+    formMessage.textContent = "";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    form.reset();
+    editingRequirementId = null;
+
+    document.getElementById("formTitle").textContent =
+      "Add staffing requirement";
+
+    saveBtn.textContent = "Save requirement";
+    cancelBtn.hidden = true;
+    formMessage.textContent = "";
+  }
+
+  cancelBtn.addEventListener("click", resetForm);
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    formMessage.textContent = "Saving requirement...";
+
+    const wardId = document.getElementById("wardSelect").value;
+    const shiftId = document.getElementById("shiftSelect").value;
+    const dayValue = document.getElementById("daySelect").value;
+    const minimumNurses = Number(
+      document.getElementById("minimumNurses").value
+    );
+
+    if (!Number.isInteger(minimumNurses) || minimumNurses < 0) {
+      formMessage.textContent =
+        "Enter a valid whole number of zero or more.";
+      return;
+    }
+
+    const dayOfWeek = dayValue === "all"
+      ? null
+      : Number(dayValue);
+
+    const duplicate = requirements.find(item =>
+      item.id !== editingRequirementId &&
+      item.ward_id === wardId &&
+      item.shift_id === shiftId &&
+      item.day_of_week === dayOfWeek
+    );
+
+    if (duplicate) {
+      formMessage.textContent =
+        "A requirement already exists for this ward, shift and day. Please edit the existing requirement instead.";
+      return;
+    }
+
+    const record = {
+      facility_id: currentFacilityId,
+      ward_id: wardId,
+      shift_id: shiftId,
+      day_of_week: dayOfWeek,
+      minimum_nurses: minimumNurses
+    };
+
+    saveBtn.disabled = true;
+
+    try {
+      let result;
+
+      if (editingRequirementId) {
+        result = await supabaseClient
+          .from("staffing_requirements")
+          .update(record)
+          .eq("id", editingRequirementId)
+          .eq("facility_id", currentFacilityId);
+      } else {
+        result = await supabaseClient
+          .from("staffing_requirements")
+          .insert(record);
+      }
+
+      if (result.error) throw result.error;
+
+      resetForm();
+      await loadRequirements();
+
+      formMessage.textContent =
+        "Staffing requirement saved successfully.";
+
+    } catch (error) {
+      console.error("Save requirement error:", error);
+      formMessage.textContent =
+        "Unable to save requirement: " + error.message;
+
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("signOutBtn").addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  initializePage();
+</script>
+
+</body>
+</html>
