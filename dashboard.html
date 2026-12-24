@@ -39,6 +39,11 @@
 
     .brand span { color: #39c6b0; }
 
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
     .nav-label {
       color: #91a3b6;
       font-size: 11px;
@@ -377,7 +382,9 @@
 <div class="app-layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
 
     <nav>
       <div class="nav-label">WORKSPACE</div>
@@ -388,7 +395,11 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
+      <div class="nav-label">SCHEDULING</div>
+
       <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
       <span class="nav-item disabled">Leave management</span>
 
       <div class="nav-label">ADMINISTRATION</div>
@@ -498,6 +509,11 @@
             <a href="rosters.html" class="module">
               <strong>Duty rosters</strong>
               <span>Prepare and manage staff schedules.</span>
+            </a>
+
+            <a href="roster-settings.html" class="module">
+              <strong>Roster rules & settings</strong>
+              <span>Configure working limits, rest periods and fair scheduling rules.</span>
             </a>
 
             <div class="module">
