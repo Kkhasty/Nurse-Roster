@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurse Availability | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #26364a;
+      font-family: Arial, sans-serif;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #10243e;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: bold;
+      margin-bottom: 38px;
+    }
+
+    .brand span { color: #18b6a0; }
+
+    .nav-label {
+      color: #91a1b5;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      color: #d5deea;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: #1c3858;
+      color: white;
+    }
+
+    .nav-item.active {
+      border-left: 3px solid #18b6a0;
+    }
+
+    .nav-item.disabled {
+      opacity: .45;
+      pointer-events: none;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      margin: 0 0 7px;
+      font-size: 25px;
+      color: #10243e;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .user-info {
+      text-align: right;
+      font-size: 13px;
+      color: #53657a;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(16,36,62,.05);
+      min-width: 0;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      color: #10243e;
+      font-size: 18px;
+    }
+
+    .panel-description {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+
+    .form-group { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #34465d;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dce3eb;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      color: #26364a;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #087f70;
+      box-shadow: 0 0 0 2px rgba(8,127,112,.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: #087f70;
+      color: white;
+    }
+
+    .btn-primary:hover { background: #06695d; }
+
+    .btn-secondary {
+      background: #e9eef4;
+      color: #34465d;
+    }
+
+    .btn-small {
+      padding: 7px 10px;
+      margin: 2px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .message {
+      display: none;
+      padding: 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .message.success {
+      display: block;
+      background: #e5f6f1;
+      color: #08745f;
+    }
+
+    .message.error {
+      display: block;
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 13px 11px;
+      text-align: left;
+      border-bottom: 1px solid #edf0f4;
+      font-size: 13px;
+    }
+
+    th {
+      color: #66788e;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    td { color: #34465d; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .status.available {
+      background: #e5f6f1;
+      color: #08745f;
+    }
+
+    .status.unavailable {
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .status.preferred {
+      background: #fff5df;
+      color: #946200;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px;
+      color: #8391a3;
+      font-size: 13px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-toolbar h2 { margin: 0; }
+
+    .filter-input { max-width: 230px; }
+
+    @media (max-width: 950px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 650px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 20px; }
+      .brand { margin-bottom: 20px; }
+      .main { padding: 20px 14px; }
+      .topbar { align-items: flex-start; }
+      .user-info { text-align: left; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <a href="dashboard.html" class="nav-item">Dashboard</a>
+    <a href="staff.html" class="nav-item">Staff management</a>
+    <a href="departments.html" class="nav-item">Departments & wards</a>
+    <a href="shifts.html" class="nav-item">Shift management</a>
+    <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+    <a href="nurse-availability.html" class="nav-item active">Nurse availability</a>
+    <a href="rosters.html" class="nav-item">Duty rosters</a>
+
+    <div class="nav-label">MANAGEMENT</div>
+    <a href="#" class="nav-item disabled">Leave management</a>
+    <a href="#" class="nav-item disabled">Reports</a>
+    <a href="#" class="nav-item disabled">Notifications</a>
+    <a href="#" class="nav-item disabled">Subscription & billing</a>
+    <a href="#" class="nav-item" id="signOutBtn">Sign out</a>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <div>
+        <h1>Nurse Availability</h1>
+        <p>Manage staff availability for duty scheduling.</p>
+      </div>
+
+      <div class="user-info">
+        <div id="facilityName">Loading facility...</div>
+        <div id="userName">Loading user...</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <section class="panel">
+        <h2 id="formTitle">Record Availability</h2>
+        <p class="panel-description">
+          Record whether a nurse is available, unavailable or prefers to work on a particular date.
+        </p>
+
+        <div id="formMessage" class="message"></div>
+
+        <form id="availabilityForm">
+
+          <div class="form-group">
+            <label for="nurseSelect">Select Nurse</label>
+            <select id="nurseSelect" required>
+              <option value="">Loading nurses...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="availabilityDate">Availability Date</label>
+            <input type="date" id="availabilityDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="availabilityStatus">Availability Status</label>
+            <select id="availabilityStatus" required>
+              <option value="">Select status</option>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+              <option value="preferred">Preferred</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="availabilityNotes">Notes (Optional)</label>
+            <textarea id="availabilityNotes"
+              placeholder="Enter any additional information..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn">
+              Save Availability
+            </button>
+
+            <button type="button" class="btn btn-secondary"
+              id="cancelBtn" style="display:none;">
+              Cancel
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <section class="panel">
+
+        <div class="section-toolbar">
+          <div>
+            <h2>Availability Records</h2>
+            <p class="panel-description" style="margin:6px 0 0;">
+              View and update recorded nurse availability.
+            </p>
+          </div>
+
+          <input type="search" id="searchInput"
+            class="filter-input"
+            placeholder="Search nurse...">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nurse</th>
+                <th>Staff ID</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="availabilityTable">
+              <tr>
+                <td colspan="6" class="empty-state">
+                  Loading availability records...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let currentRole = null;
+  let nurses = [];
+  let availabilityRecords = [];
+  let editingRecordId = null;
+
+  const form = document.getElementById("availabilityForm");
+  const formMessage = document.getElementById("formMessage");
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const tableBody = document.getElementById("availabilityTable");
+  const searchInput = document.getElementById("searchInput");
+
+  const allowedRoles = [
+    "super_admin",
+    "nurse_in_charge",
+    "assistant_in_charge"
+  ];
+
+  function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+  }
+
+  function clearMessage() {
+    formMessage.textContent = "";
+    formMessage.className = "message";
+  }
+
+  function formatDate(dateString) {
+    const parts = dateString.split("-");
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  async function initializePage() {
+    try {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      if (!allowedRoles.includes(currentRole)) {
+        alert("You do not have permission to manage nurse availability.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name")
+          .eq("id", currentFacilityId)
+          .single();
+
+      if (facilityError) throw facilityError;
+
+      document.getElementById("facilityName").textContent =
+        facility.name;
+
+      document.getElementById("userName").textContent =
+        user.user_metadata?.full_name || user.email;
+
+      await loadNurses();
+      await loadAvailability();
+
+    } catch (error) {
+      console.error("Page initialization error:", error);
+      showMessage(error.message || "Unable to load the page.", "error");
+    }
+  }
+
+  async function loadNurses() {
+    const { data, error } = await supabaseClient
+      .from("nurses")
+      .select("id, staff_id, full_name, department, status")
+      .eq("facility_id", currentFacilityId)
+      .order("full_name");
+
+    if (error) throw error;
+
+    nurses = data || [];
+
+    const select = document.getElementById("nurseSelect");
+    select.innerHTML = '<option value="">Select nurse</option>';
+
+    nurses.forEach(nurse => {
+      const option = document.createElement("option");
+      option.value = nurse.id;
+      option.textContent =
+        `${nurse.full_name} (${nurse.staff_id})`;
+      select.appendChild(option);
+    });
+  }
+
+  async function loadAvailability() {
+    const { data, error } = await supabaseClient
+      .from("nurse_availability")
+      .select("*")
+      .eq("facility_id", currentFacilityId)
+      .order("availability_date", { ascending: false });
+
+    if (error) throw error;
+
+    availabilityRecords = data || [];
+    renderAvailability();
+  }
+
+  function renderAvailability() {
+    const search = searchInput.value.trim().toLowerCase();
+
+    const filtered = availabilityRecords.filter(record => {
+      const nurse = nurses.find(n => n.id === record.nurse_id);
+
+      if (!nurse) return false;
+
+      return (
+        nurse.full_name.toLowerCase().includes(search) ||
+        (nurse.staff_id || "").toLowerCase().includes(search)
+      );
+    });
+
+    tableBody.innerHTML = "";
+
+    if (filtered.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state">
+            No availability records found.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    filtered.forEach(record => {
+      const nurse = nurses.find(n => n.id === record.nurse_id);
+
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      nameCell.textContent = nurse.full_name;
+
+      const staffCell = document.createElement("td");
+      staffCell.textContent = nurse.staff_id || "-";
+
+      const dateCell = document.createElement("td");
+      dateCell.textContent = formatDate(record.availability_date);
+
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "status " + record.availability_status;
+      statusBadge.textContent =
+        record.availability_status.charAt(0).toUpperCase() +
+        record.availability_status.slice(1);
+      statusCell.appendChild(statusBadge);
+
+      const notesCell = document.createElement("td");
+      notesCell.textContent = record.notes || "-";
+
+      const actionCell = document.createElement("td");
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "btn btn-secondary btn-small";
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", () => editAvailability(record.id));
+
+      actionCell.appendChild(editButton);
+
+      row.append(
+        nameCell,
+        staffCell,
+        dateCell,
+        statusCell,
+        notesCell,
+        actionCell
+      );
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  async function editAvailability(id) {
+    const record = availabilityRecords.find(item => item.id === id);
+    if (!record) return;
+
+    editingRecordId = id;
+
+    document.getElementById("nurseSelect").value = record.nurse_id;
+    document.getElementById("availabilityDate").value =
+      record.availability_date;
+    document.getElementById("availabilityStatus").value =
+      record.availability_status;
+    document.getElementById("availabilityNotes").value =
+      record.notes || "";
+
+    document.getElementById("formTitle").textContent =
+      "Edit Availability";
+
+    saveBtn.textContent = "Update Availability";
+    cancelBtn.style.display = "inline-block";
+
+    clearMessage();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    form.reset();
+    editingRecordId = null;
+
+    document.getElementById("formTitle").textContent =
+      "Record Availability";
+
+    saveBtn.textContent = "Save Availability";
+    cancelBtn.style.display = "none";
+
+    clearMessage();
+  }
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearMessage();
+
+    const nurseId = document.getElementById("nurseSelect").value;
+    const availabilityDate =
+      document.getElementById("availabilityDate").value;
+    const availabilityStatus =
+      document.getElementById("availabilityStatus").value;
+    const notes =
+      document.getElementById("availabilityNotes").value.trim();
+
+    if (!nurseId || !availabilityDate || !availabilityStatus) {
+      showMessage("Please complete all required fields.", "error");
+      return;
+    }
+
+    if (!["available", "unavailable", "preferred"].includes(availabilityStatus)) {
+      showMessage("Please select a valid availability status.", "error");
+      return;
+    }
+
+    const payload = {
+      facility_id: currentFacilityId,
+      nurse_id: nurseId,
+      availability_date: availabilityDate,
+      availability_status: availabilityStatus,
+      notes: notes || null
+    };
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    try {
+      let result;
+
+      if (editingRecordId) {
+        result = await supabaseClient
+          .from("nurse_availability")
+          .update(payload)
+          .eq("id", editingRecordId)
+          .eq("facility_id", currentFacilityId)
+          .select();
+      } else {
+        result = await supabaseClient
+          .from("nurse_availability")
+          .insert(payload)
+          .select();
+      }
+
+      if (result.error) throw result.error;
+
+      if (!result.data || result.data.length === 0) {
+        throw new Error("The record was not saved. Check your permissions.");
+      }
+
+      showMessage(
+        editingRecordId
+          ? "Nurse availability updated successfully."
+          : "Nurse availability saved successfully.",
+        "success"
+      );
+
+      resetForm();
+      await loadAvailability();
+
+      showMessage(
+        editingRecordId
+          ? "Nurse availability updated successfully."
+          : "Nurse availability saved successfully.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Availability save error:", error);
+
+      if (error.code === "23505") {
+        showMessage(
+          "This nurse already has an availability record for that date. Edit the existing record instead.",
+          "error"
+        );
+      } else {
+        showMessage(
+          error.message || "Unable to save nurse availability.",
+          "error"
+        );
+      }
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = editingRecordId
+        ? "Update Availability"
+        : "Save Availability";
+    }
+  });
+
+  cancelBtn.addEventListener("click", resetForm);
+
+  searchInput.addEventListener("input", renderAvailability);
+
+  document.getElementById("signOutBtn").addEventListener("click", async function(event) {
+    event.preventDefault();
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  initializePage();
+</script>
+
+</body>
+</html>
