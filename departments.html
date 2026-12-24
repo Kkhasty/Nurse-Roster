@@ -17,7 +17,12 @@
       font-family: Arial, sans-serif;
     }
 
-    .app-layout { display: flex; min-height: 100vh; }
+    /* DASHBOARD LAYOUT */
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
 
     .sidebar {
       width: 245px;
@@ -35,6 +40,11 @@
     }
 
     .brand span { color: #39c6b0; }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
 
     .nav-label {
       color: #91a3b6;
@@ -66,7 +76,7 @@
     }
 
     .nav-item.disabled {
-      opacity: 0.55;
+      opacity: .55;
       cursor: default;
     }
 
@@ -79,7 +89,10 @@
       line-height: 1.7;
     }
 
-    .main-area { flex: 1; min-width: 0; }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+    }
 
     .topbar {
       min-height: 76px;
@@ -92,13 +105,30 @@
       gap: 15px;
     }
 
-    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
 
     .user-area {
       display: flex;
       align-items: center;
       gap: 14px;
       font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
     }
 
     .logout-btn {
@@ -118,10 +148,14 @@
       margin: auto;
     }
 
-    .page-heading { margin-bottom: 28px; }
+    /* PAGE CONTENT */
+
+    .page-heading {
+      margin-bottom: 28px;
+    }
 
     .eyebrow {
-      color: #0b9b89;
+      color: #087f70;
       font-size: 11px;
       font-weight: bold;
       letter-spacing: 1.3px;
@@ -131,13 +165,14 @@
     h1 {
       font-size: 27px;
       margin: 0 0 9px;
-      color: #1d3044;
+      color: #263445;
     }
 
     .page-heading p {
-      color: #748294;
+      color: #718096;
       font-size: 14px;
       margin: 0;
+      line-height: 1.6;
     }
 
     .workspace {
@@ -163,7 +198,7 @@
     }
 
     .panel-description {
-      color: #8390a0;
+      color: #718096;
       font-size: 13px;
       margin: 0 0 22px;
       line-height: 1.5;
@@ -197,8 +232,8 @@
 
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: #159b8b;
-      box-shadow: 0 0 0 3px rgba(21,155,139,0.10);
+      border-color: #39c6b0;
+      box-shadow: 0 0 0 3px rgba(57,198,176,.1);
     }
 
     .primary-btn {
@@ -212,7 +247,7 @@
       cursor: pointer;
     }
 
-    .primary-btn:hover { background: #06695d; }
+    .primary-btn:hover { background: #066c60; }
 
     .primary-btn:disabled {
       opacity: .6;
@@ -228,6 +263,8 @@
       cursor: pointer;
       font-size: 12px;
     }
+
+    .secondary-btn[hidden] { display: none; }
 
     .list-item {
       border: 1px solid #e9eef2;
@@ -245,12 +282,14 @@
       color: #30465c;
       font-size: 14px;
       margin-bottom: 5px;
+      overflow-wrap: anywhere;
     }
 
     .list-item small {
       color: #8793a1;
       font-size: 12px;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .edit-btn {
@@ -277,6 +316,21 @@
       font-size: 13px;
       margin: 0 0 18px;
       line-height: 1.5;
+      display: none;
+      padding: 12px;
+      border-radius: 7px;
+    }
+
+    .status-message.success {
+      display: block;
+      background: #e5f7ef;
+      color: #14734c;
+    }
+
+    .status-message.error {
+      display: block;
+      background: #fdecec;
+      color: #b42318;
     }
 
     .footer {
@@ -291,13 +345,51 @@
 
     @media (max-width: 750px) {
       .app-layout { display: block; }
-      .sidebar { width: 100%; padding: 17px; }
+
+      .sidebar {
+        width: 100%;
+        padding: 17px;
+      }
+
       .brand { margin: 0 0 15px 5px; }
-      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 12px 18px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
       .content { padding: 24px 18px; }
+    }
+
+    @media (max-width: 500px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .user-area { width: 100%; }
+
+      .panel { padding: 19px; }
+
+      .list-item {
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
@@ -307,9 +399,13 @@
 <div class="app-layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
+
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
 
     <nav>
+
       <div class="nav-label">WORKSPACE</div>
 
       <a href="dashboard.html" class="nav-item">Dashboard</a>
@@ -318,32 +414,40 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
+      <div class="nav-label">SCHEDULING</div>
+
       <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
       <span class="nav-item disabled">Leave management</span>
 
       <div class="nav-label">ADMINISTRATION</div>
+
       <span class="nav-item disabled">Reports</span>
       <span class="nav-item disabled">Notifications</span>
       <span class="nav-item disabled">Subscription & billing</span>
 
-      <div class="nav-label">ACCOUNT</div>
-      <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
     </nav>
 
     <div class="sidebar-bottom">
       NurseRoster<br>
       Healthcare workforce management
     </div>
+
   </aside>
 
   <main class="main-area">
 
     <header class="topbar">
+
       <div class="topbar-title">Departments & wards</div>
 
       <div class="user-area">
+        <div class="avatar" id="userAvatar">N</div>
         <span id="userName">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
       </div>
+
     </header>
 
     <div class="content">
@@ -354,69 +458,104 @@
         <p>Organise your facility's departments and wards in one place.</p>
       </section>
 
-      <div id="statusMessage" class="status-message" role="status"></div>
+      <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
 
       <section class="workspace">
 
         <div>
+
           <div class="panel">
+
             <h2 id="departmentFormTitle">Add department</h2>
+
             <p class="panel-description">
               Create a department within your healthcare facility.
             </p>
 
             <form id="departmentForm">
+
               <div class="form-group">
                 <label for="departmentName">Department name</label>
-                <input type="text" id="departmentName"
+
+                <input
+                  type="text"
+                  id="departmentName"
                   maxlength="150"
-                  placeholder="e.g. Emergency Department" required>
+                  placeholder="e.g. Emergency Department"
+                  required
+                >
               </div>
 
               <div class="form-group">
                 <label for="departmentDescription">Description</label>
-                <textarea id="departmentDescription"
+
+                <textarea
+                  id="departmentDescription"
                   maxlength="1000"
-                  placeholder="Brief description (optional)"></textarea>
+                  placeholder="Brief description (optional)"
+                ></textarea>
               </div>
 
               <button type="submit" class="primary-btn" id="departmentSubmit">
                 Save department
               </button>
 
-              <button type="button" class="secondary-btn"
-                id="cancelDepartmentEdit" hidden>Cancel edit</button>
+              <button
+                type="button"
+                class="secondary-btn"
+                id="cancelDepartmentEdit"
+                hidden
+              >
+                Cancel edit
+              </button>
+
             </form>
+
           </div>
 
           <div class="panel">
+
             <h2>Departments</h2>
+
             <p class="panel-description">
               Departments registered at your facility.
             </p>
+
             <div id="departmentList" class="empty-state">
               Loading departments...
             </div>
+
           </div>
+
         </div>
 
         <div>
+
           <div class="panel">
+
             <h2 id="wardFormTitle">Add ward</h2>
+
             <p class="panel-description">
               Create a ward and assign it to a department.
             </p>
 
             <form id="wardForm">
+
               <div class="form-group">
                 <label for="wardName">Ward name</label>
-                <input type="text" id="wardName"
+
+                <input
+                  type="text"
+                  id="wardName"
                   maxlength="150"
-                  placeholder="e.g. Children's Ward" required>
+                  placeholder="e.g. Children's Ward"
+                  required
+                >
               </div>
 
               <div class="form-group">
                 <label for="wardDepartment">Department</label>
+
                 <select id="wardDepartment">
                   <option value="">Select a department (optional)</option>
                 </select>
@@ -424,29 +563,45 @@
 
               <div class="form-group">
                 <label for="wardDescription">Description</label>
-                <textarea id="wardDescription"
+
+                <textarea
+                  id="wardDescription"
                   maxlength="1000"
-                  placeholder="Brief description (optional)"></textarea>
+                  placeholder="Brief description (optional)"
+                ></textarea>
               </div>
 
               <button type="submit" class="primary-btn" id="wardSubmit">
                 Save ward
               </button>
 
-              <button type="button" class="secondary-btn"
-                id="cancelWardEdit" hidden>Cancel edit</button>
+              <button
+                type="button"
+                class="secondary-btn"
+                id="cancelWardEdit"
+                hidden
+              >
+                Cancel edit
+              </button>
+
             </form>
+
           </div>
 
           <div class="panel">
+
             <h2>Wards</h2>
+
             <p class="panel-description">
               Wards registered at your facility.
             </p>
+
             <div id="wardList" class="empty-state">
               Loading wards...
             </div>
+
           </div>
+
         </div>
 
       </section>
@@ -456,7 +611,9 @@
       </footer>
 
     </div>
+
   </main>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -474,7 +631,13 @@
 
   function showMessage(message, isError = false) {
     statusMessage.textContent = message;
-    statusMessage.style.color = isError ? "#b45309" : "#087f70";
+    statusMessage.className =
+      "status-message " + (isError ? "error" : "success");
+  }
+
+  function clearMessage() {
+    statusMessage.textContent = "";
+    statusMessage.className = "status-message";
   }
 
   function escapeHTML(value) {
@@ -497,24 +660,33 @@
 
   async function loadPage() {
     try {
-      const { data: { user }, error: userError } =
-        await supabaseClient.auth.getUser();
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
 
-      if (userError || !user) {
+      if (userError) throw userError;
+
+      if (!user) {
         window.location.href = "login.html";
         return;
       }
 
-      document.getElementById("userName").textContent =
-        user.user_metadata?.full_name ||
-        user.email ||
-        "Administrator";
+      const fullName =
+        user.user_metadata?.full_name || user.email || "Administrator";
 
-      const { data: memberships, error: membershipError } =
-        await supabaseClient
-          .from("facility_members")
-          .select("facility_id, role")
-          .eq("user_id", user.id);
+      document.getElementById("userName").textContent = fullName;
+
+      document.getElementById("userAvatar").textContent =
+        fullName.charAt(0).toUpperCase();
+
+      const {
+        data: memberships,
+        error: membershipError
+      } = await supabaseClient
+        .from("facility_members")
+        .select("facility_id, role")
+        .eq("user_id", user.id);
 
       if (membershipError) throw membershipError;
 
@@ -543,6 +715,7 @@
 
     } catch (error) {
       console.error("Departments page initialization error:", error);
+
       showMessage(
         "Unable to load the page: " + error.message,
         true
@@ -574,8 +747,11 @@
           </div>
 
           ${isManagement() ? `
-            <button type="button" class="edit-btn"
-              data-edit-department="${escapeHTML(department.id)}">
+            <button
+              type="button"
+              class="edit-btn"
+              data-edit-department="${escapeHTML(department.id)}"
+            >
               Edit
             </button>
           ` : ""}
@@ -638,8 +814,11 @@
           </div>
 
           ${isManagement() ? `
-            <button type="button" class="edit-btn"
-              data-edit-ward="${escapeHTML(ward.id)}">
+            <button
+              type="button"
+              class="edit-btn"
+              data-edit-ward="${escapeHTML(ward.id)}"
+            >
               Edit
             </button>
           ` : ""}
@@ -654,7 +833,10 @@
 
       if (!isManagement()) return;
 
+      clearMessage();
+
       const name = document.getElementById("departmentName").value.trim();
+
       const description =
         document.getElementById("departmentDescription").value.trim();
 
@@ -671,7 +853,9 @@
 
       const button = document.getElementById("departmentSubmit");
       const wasEditing = Boolean(editingDepartmentId);
+
       button.disabled = true;
+      button.textContent = "Saving...";
 
       try {
         let result;
@@ -709,6 +893,7 @@
 
       } catch (error) {
         console.error("Department save error:", error);
+
         showMessage(
           error.code === "23505"
             ? "A department with this name already exists in your facility."
@@ -718,6 +903,7 @@
 
       } finally {
         button.disabled = false;
+        button.textContent = "Save department";
       }
     });
 
@@ -727,9 +913,13 @@
 
       if (!isManagement()) return;
 
+      clearMessage();
+
       const name = document.getElementById("wardName").value.trim();
+
       const description =
         document.getElementById("wardDescription").value.trim();
+
       const departmentId =
         document.getElementById("wardDepartment").value;
 
@@ -747,7 +937,9 @@
 
       const button = document.getElementById("wardSubmit");
       const wasEditing = Boolean(editingWardId);
+
       button.disabled = true;
+      button.textContent = "Saving...";
 
       try {
         let result;
@@ -784,6 +976,7 @@
 
       } catch (error) {
         console.error("Ward save error:", error);
+
         showMessage(
           error.code === "23505"
             ? "A ward with this name already exists in your facility."
@@ -793,6 +986,7 @@
 
       } finally {
         button.disabled = false;
+        button.textContent = "Save ward";
       }
     });
 
@@ -844,6 +1038,7 @@
       editingWardId = ward.id;
 
       document.getElementById("wardName").value = ward.name;
+
       document.getElementById("wardDescription").value =
         ward.description || "";
 
@@ -898,9 +1093,7 @@
     .addEventListener("click", resetWardForm);
 
   document.getElementById("logoutBtn")
-    .addEventListener("click", async event => {
-      event.preventDefault();
-
+    .addEventListener("click", async () => {
       try {
         const { error } = await supabaseClient.auth.signOut();
 
@@ -910,7 +1103,11 @@
 
       } catch (error) {
         console.error("Sign out error:", error);
-        showMessage("Unable to sign out: " + error.message, true);
+
+        showMessage(
+          "Unable to sign out: " + error.message,
+          true
+        );
       }
     });
 
@@ -919,3 +1116,4 @@
 
 </body>
 </html>
+
