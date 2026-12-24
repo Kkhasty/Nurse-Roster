@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #263445;
+      font-family: Arial, sans-serif;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      flex-shrink: 0;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: #24445f;
+      border-left: 3px solid #39c6b0;
+      color: white;
+    }
+
+    .nav-item.disabled { opacity: .55; }
+
+    .main { flex: 1; min-width: 0; }
+
+    .topbar {
+      height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 35px;
+    }
+
+    .topbar strong { font-size: 15px; }
+
+    .logout {
+      border: 1px solid #dce3ea;
+      background: white;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #34495e;
+    }
+
+    .content {
+      max-width: 1450px;
+      padding: 35px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      color: #0b9b89;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      margin-bottom: 10px;
+    }
+
+    h1 { font-size: 27px; margin: 0 0 9px; color: #1d3044; }
+
+    .subtitle { color: #748294; font-size: 14px; margin-bottom: 28px; }
+
+    .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      font-size: 17px;
+      margin: 0 0 20px;
+      color: #263b50;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #405267;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      background: white;
+      color: #263445;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: #159b89;
+      box-shadow: 0 0 0 2px rgba(21,155,137,.10);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .primary-btn {
+      background: #087f70;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .secondary-btn {
+      background: white;
+      color: #405267;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .directory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .directory-header h2 { margin: 0; }
+
+    .search {
+      width: 260px;
+      max-width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 750px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf0f3;
+      font-size: 13px;
+    }
+
+    th {
+      color: #758395;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      background: #fafbfd;
+    }
+
+    td { color: #405267; }
+
+    .staff-name { font-weight: 600; color: #263b50; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 12px;
+      background: #e5f5f1;
+      color: #087f70;
+      font-size: 11px;
+    }
+
+    .edit-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #087f70;
+      padding: 7px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px;
+      color: #8793a1;
+      font-size: 13px;
+    }
+
+    @media(max-width: 750px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 17px; }
+      .brand { margin: 0 0 15px 5px; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+      .nav-label { display: none; }
+      .nav-item { padding: 9px; margin: 0; }
+      .topbar { padding: 0 18px; height: 65px; }
+      .content { padding: 24px 18px; }
+    }
+
+    @media(max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item active">Staff management</a>
+      <span class="nav-item disabled">Departments & wards</span>
+      <span class="nav-item disabled">Shift management</span>
+      <span class="nav-item disabled">Duty rosters</span>
+      <span class="nav-item disabled">Leave management</span>
+
+      <div class="nav-label">ADMINISTRATION</div>
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <strong>Staff management</strong>
+      <button class="logout" id="logoutBtn">Sign out</button>
+    </header>
+
+    <div class="content">
+
+      <div class="eyebrow">WORKFORCE MANAGEMENT</div>
+      <h1>Staff management</h1>
+      <p class="subtitle" id="facilityName">Loading facility information...</p>
+
+      <section class="panel">
+        <h2 id="formTitle">Register new staff member</h2>
+
+        <form id="staffForm">
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="staffId">Staff ID *</label>
+              <input id="staffId" required placeholder="e.g. NUR-001">
+            </div>
+
+            <div class="field">
+              <label for="fullName">Full name *</label>
+              <input id="fullName" required placeholder="Enter full name">
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="name@example.com">
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input id="phone" type="tel" placeholder="Enter phone number">
+            </div>
+
+            <div class="field">
+              <label for="designation">Designation</label>
+              <input id="designation" placeholder="e.g. Registered Nurse">
+            </div>
+
+            <div class="field">
+              <label for="department">Department</label>
+              <input id="department" placeholder="e.g. Emergency Unit">
+            </div>
+
+            <div class="field">
+              <label for="employmentType">Employment type</label>
+              <select id="employmentType">
+                <option value="">Select employment type</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Temporary">Temporary</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="staffStatus">Staff status</label>
+              <select id="staffStatus">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" id="saveBtn">
+              Save staff member
+            </button>
+
+            <button type="button" class="secondary-btn" id="cancelBtn" hidden>
+              Cancel edit
+            </button>
+          </div>
+
+          <div class="message" id="formMessage"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+
+        <div class="directory-header">
+          <h2>Staff directory</h2>
+          <input
+            type="search"
+            id="searchInput"
+            class="search"
+            placeholder="Search by name or staff ID..."
+          >
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff ID</th>
+                <th>Full name</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="staffTableBody">
+              <tr>
+                <td colspan="7" class="empty">Loading staff records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="message" id="directoryMessage"></div>
+
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let staffRecords = [];
+  let editingStaffId = null;
+
+  const form = document.getElementById("staffForm");
+  const formMessage = document.getElementById("formMessage");
+  const saveBtn = document.getElementById("saveBtn");
+
+  async function initializeStaffPage() {
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+
+    const { data: memberships, error: membershipError } =
+      await supabaseClient
+        .from("facility_members")
+        .select("facility_id, role")
+        .eq("user_id", user.id);
+
+    if (membershipError || !memberships || memberships.length === 0) {
+      document.getElementById("directoryMessage").textContent =
+        "Unable to verify your facility membership.";
+      return;
+    }
+
+    const membership = memberships[0];
+
+    if (!["super_admin", "nurse_in_charge", "assistant_in_charge"]
+      .includes(membership.role)) {
+      document.getElementById("directoryMessage").textContent =
+        "You do not have permission to manage staff records.";
+      form.querySelectorAll("input, select, button[type=submit]")
+        .forEach(element => element.disabled = true);
+      return;
+    }
+
+    currentFacilityId = membership.facility_id;
+
+    const { data: facility, error: facilityError } =
+      await supabaseClient
+        .from("facilities")
+        .select("name")
+        .eq("id", currentFacilityId)
+        .single();
+
+    if (facilityError || !facility) {
+      document.getElementById("facilityName").textContent =
+        "Unable to load facility information.";
+      return;
+    }
+
+    document.getElementById("facilityName").textContent = facility.name;
+
+    await loadStaff();
+  }
+
+  async function loadStaff() {
+    const tbody = document.getElementById("staffTableBody");
+
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="empty">Loading staff records...</td></tr>';
+
+    const { data, error } = await supabaseClient
+      .from("nurses")
+      .select("id, staff_id, full_name, email, phone, designation, department, employment_type, status")
+      .eq("facility_id", currentFacilityId)
+      .order("full_name");
+
+    if (error) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="empty">Unable to load staff records.</td></tr>';
+
+      document.getElementById("directoryMessage").textContent =
+        error.message;
+      return;
+    }
+
+    staffRecords = data || [];
+    renderStaff(staffRecords);
+  }
+
+  function renderStaff(records) {
+    const tbody = document.getElementById("staffTableBody");
+
+    if (!records.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="empty">No staff records found. Register your first staff member above.</td></tr>';
+      return;
+    }
+
+    tbody.replaceChildren();
+
+    records.forEach(staff => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        staff.staff_id || "—",
+        staff.full_name || "—",
+        staff.designation || "—",
+        staff.department || "—",
+        staff.phone || "—",
+        staff.status || "—"
+      ];
+
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+
+        if (index === 1) {
+          td.className = "staff-name";
+        }
+
+        if (index === 5) {
+          const span = document.createElement("span");
+          span.className = "status";
+          span.textContent = value;
+          td.appendChild(span);
+        } else {
+          td.textContent = value;
+        }
+
+        tr.appendChild(td);
+      });
+
+      const actionCell = document.createElement("td");
+      const editButton = document.createElement("button");
+
+      editButton.type = "button";
+      editButton.className = "edit-btn";
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", () => editStaff(staff.id));
+
+      actionCell.appendChild(editButton);
+      tr.appendChild(actionCell);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    formMessage.textContent = "";
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    const staffData = {
+      facility_id: currentFacilityId,
+      staff_id: document.getElementById("staffId").value.trim(),
+      full_name: document.getElementById("fullName").value.trim(),
+      email: document.getElementById("email").value.trim() || null,
+      phone: document.getElementById("phone").value.trim() || null,
+      designation: document.getElementById("designation").value.trim() || null,
+      department: document.getElementById("department").value.trim() || null,
+      employment_type: document.getElementById("employmentType").value || null,
+      status: document.getElementById("staffStatus").value
+    };
+
+    if (!staffData.staff_id || !staffData.full_name) {
+      formMessage.textContent =
+        "Please enter the staff ID and full name.";
+      saveBtn.disabled = false;
+      saveBtn.textContent = editingStaffId
+        ? "Update staff member"
+        : "Save staff member";
+      return;
+    }
+
+    let result;
+
+    if (editingStaffId) {
+      result = await supabaseClient
+        .from("nurses")
+        .update(staffData)
+        .eq("id", editingStaffId)
+        .eq("facility_id", currentFacilityId);
+    } else {
+      result = await supabaseClient
+        .from("nurses")
+        .insert(staffData);
+    }
+
+    if (result.error) {
+      formMessage.textContent =
+        "Unable to save staff record: " + result.error.message;
+    } else {
+      formMessage.style.color = "#087f70";
+      formMessage.textContent = editingStaffId
+        ? "Staff record updated successfully."
+        : "Staff member registered successfully.";
+
+      resetForm();
+      await loadStaff();
+    }
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = editingStaffId
+      ? "Update staff member"
+      : "Save staff member";
+  });
+
+  function editStaff(id) {
+    const staff = staffRecords.find(record => record.id === id);
+
+    if (!staff) return;
+
+    editingStaffId = id;
+
+    document.getElementById("staffId").value = staff.staff_id || "";
+    document.getElementById("fullName").value = staff.full_name || "";
+    document.getElementById("email").value = staff.email || "";
+    document.getElementById("phone").value = staff.phone || "";
+    document.getElementById("designation").value = staff.designation || "";
+    document.getElementById("department").value = staff.department || "";
+    document.getElementById("employmentType").value =
+      staff.employment_type || "";
+    document.getElementById("staffStatus").value = staff.status || "active";
+
+    document.getElementById("formTitle").textContent =
+      "Edit staff member";
+
+    saveBtn.textContent = "Update staff member";
+    document.getElementById("cancelBtn").hidden = false;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    editingStaffId = null;
+    form.reset();
+
+    document.getElementById("formTitle").textContent =
+      "Register new staff member";
+
+    saveBtn.textContent = "Save staff member";
+    document.getElementById("cancelBtn").hidden = true;
+
+    formMessage.style.color = "#087f70";
+  }
+
+  document.getElementById("cancelBtn").addEventListener("click", resetForm);
+
+  document.getElementById("searchInput").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+
+    const filtered = staffRecords.filter(staff =>
+      (staff.full_name || "").toLowerCase().includes(query) ||
+      (staff.staff_id || "").toLowerCase().includes(query)
+    );
+
+    renderStaff(filtered);
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("Unable to sign out. Please try again.");
+      return;
+    }
+
+    window.location.href = "login.html";
+  });
+
+  initializeStaffPage();
+</script>
+
+</body>
+</html>
