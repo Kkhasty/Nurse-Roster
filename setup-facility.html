@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Up Your Facility | NurseRoster</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f7fa;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .setup-container {
+            width: 100%;
+            max-width: 540px;
+            background: white;
+            padding: 38px;
+            border-radius: 12px;
+            box-shadow: 0 8px 35px rgba(20, 40, 70, 0.08);
+        }
+
+        .brand {
+            color: #12304a;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        .brand span {
+            color: #12a69a;
+        }
+
+        h1 {
+            color: #12304a;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #687789;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            color: #26384a;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d6dee7;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #12a69a;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #12304a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1b4968;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .setup-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="setup-container">
+
+        <div class="brand">Nurse<span>Roster</span></div>
+
+        <h1>Set up your facility</h1>
+
+        <p class="subtitle">
+            Tell us about your healthcare facility to get your
+            NurseRoster workspace ready.
+        </p>
+
+        <form id="facilityForm">
+
+            <div class="form-group">
+                <label for="facilityName">Facility name *</label>
+                <input
+                    type="text"
+                    id="facilityName"
+                    placeholder="Enter facility name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="facilityType">Facility type</label>
+                <select id="facilityType">
+                    <option value="">Select facility type</option>
+                    <option value="Hospital">Hospital</option>
+                    <option value="Clinic">Clinic</option>
+                    <option value="Polyclinic">Polyclinic</option>
+                    <option value="Health Centre">Health Centre</option>
+                    <option value="Nursing Home">Nursing Home</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Facility address</label>
+                <input
+                    type="text"
+                    id="address"
+                    placeholder="Enter facility address"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="facilityPhone">Facility phone number</label>
+                <input
+                    type="tel"
+                    id="facilityPhone"
+                    placeholder="Enter facility phone number"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="facilityEmail">Facility email</label>
+                <input
+                    type="email"
+                    id="facilityEmail"
+                    placeholder="Enter facility email"
+                >
+            </div>
+
+            <button type="submit" id="setupButton">
+                Create facility
+            </button>
+
+            <div id="message" role="status" aria-live="polite"></div>
+
+        </form>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <script>
+        const form = document.getElementById("facilityForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("setupButton");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("facilityName").value.trim();
+            const facilityType = document.getElementById("facilityType").value;
+            const address = document.getElementById("address").value.trim();
+            const phone = document.getElementById("facilityPhone").value.trim();
+            const email = document.getElementById("facilityEmail").value.trim();
+
+            message.textContent = "";
+            message.style.color = "#c0392b";
+
+            if (!name) {
+                message.textContent = "Please enter your facility name.";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Creating facility...";
+
+            try {
+                const { data: authData, error: authError } =
+                    await supabaseClient.auth.getUser();
+
+                if (authError || !authData.user) {
+                    throw new Error("Your session has expired. Please sign in again.");
+                }
+
+                const user = authData.user;
+
+                const fullName =
+                    user.user_metadata?.full_name ||
+                    user.email?.split("@")[0] ||
+                    "Facility Administrator";
+
+                const { data, error } = await supabaseClient.rpc(
+                    "create_facility_with_admin",
+                    {
+                        p_name: name,
+                        p_full_name: fullName,
+                        p_facility_type: facilityType || null,
+                        p_address: address || null,
+                        p_phone: phone || null,
+                        p_email: email || null
+                    }
+                );
+
+                if (error) {
+                    throw error;
+                }
+
+                if (!data) {
+                    throw new Error("Facility creation did not return an ID.");
+                }
+
+                message.style.color = "#087f5b";
+                message.textContent =
+                    "Your facility has been created successfully!";
+
+                button.textContent = "Facility created";
+
+            } catch (error) {
+                message.textContent =
+                    error.message || "Unable to create facility. Please try again.";
+
+                button.disabled = false;
+                button.textContent = "Create facility";
+            }
+        });
+    </script>
+
+</body>
+</html>
