@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,34 +12,43 @@
 
     body {
       margin: 0;
-      background: #f4f7fb;
-      color: #172b4d;
+      background: #f5f7fa;
+      color: #263445;
       font-family: Arial, sans-serif;
     }
 
-    .layout { display: flex; min-height: 100vh; }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
 
     .sidebar {
       width: 245px;
-      background: #10243e;
+      background: #142b43;
       color: white;
       padding: 28px 18px;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .brand {
+      display: block;
+      color: white;
       font-size: 23px;
       font-weight: 700;
+      text-decoration: none;
       margin-bottom: 35px;
     }
 
-    .brand span { color: #25c2a0; }
+    .brand span { color: #39c6b0; }
 
     .nav-label {
       color: #94a8c1;
       font-size: 11px;
       text-transform: uppercase;
-      margin: 25px 10px 12px;
+      letter-spacing: .7px;
+      margin: 22px 10px 12px;
     }
 
     .nav-item {
@@ -50,6 +59,7 @@
       border-radius: 7px;
       margin-bottom: 5px;
       font-size: 14px;
+      border-left: 3px solid transparent;
     }
 
     .nav-item:hover,
@@ -58,7 +68,22 @@
       color: white;
     }
 
-    .nav-item.active { border-left: 3px solid #25c2a0; }
+    .nav-item.active {
+      border-left-color: #39c6b0;
+    }
+
+    .nav-item.disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 25px 10px 0;
+      color: #94a8c1;
+      font-size: 11px;
+      line-height: 1.6;
+    }
 
     .main {
       flex: 1;
@@ -77,17 +102,20 @@
     .topbar h1 {
       margin: 0 0 7px;
       font-size: 25px;
+      color: #263445;
     }
 
     .muted {
       color: #718096;
       font-size: 14px;
+      line-height: 1.5;
     }
 
     .user-info {
       color: #50627a;
       font-size: 13px;
       text-align: right;
+      line-height: 1.6;
     }
 
     .content-grid {
@@ -108,6 +136,7 @@
     .panel h2 {
       font-size: 18px;
       margin: 0 0 8px;
+      color: #263445;
     }
 
     .panel-description {
@@ -132,7 +161,7 @@
       border: 1px solid #dce3ec;
       border-radius: 7px;
       font-size: 14px;
-      color: #172b4d;
+      color: #263445;
       background: white;
       font-family: Arial, sans-serif;
     }
@@ -175,6 +204,8 @@
       color: #33465e;
     }
 
+    .btn-secondary:hover { background: #dce4ee; }
+
     .btn-small {
       padding: 7px 11px;
       font-size: 12px;
@@ -193,13 +224,11 @@
     .success {
       background: #e5f7ef;
       color: #14734c;
-      display: block;
     }
 
     .error {
       background: #fdecec;
       color: #b42318;
-      display: block;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -279,16 +308,48 @@
       .content-grid { grid-template-columns: 1fr; }
     }
 
-    @media(max-width: 650px) {
-      .layout { flex-direction: column; }
-      .sidebar { width: 100%; padding: 18px; }
+    @media(max-width: 750px) {
+      .layout { display: block; }
+
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+      }
+
       .brand { margin-bottom: 15px; }
-      .main { padding: 18px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px 11px;
+        margin-bottom: 3px;
+        font-size: 13px;
+      }
+
+      .main { padding: 20px; }
+
       .topbar {
         align-items: flex-start;
         flex-direction: column;
       }
+
       .user-info { text-align: left; }
+    }
+
+    @media(max-width: 480px) {
+      .main { padding: 15px; }
+      .panel { padding: 18px; }
+      .topbar h1 { font-size: 22px; }
+      .filter-input { max-width: 100%; }
     }
   </style>
 </head>
@@ -298,32 +359,39 @@
 <div class="layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
+    <a href="dashboard.html" class="brand">Nurse<span>Roster</span></a>
 
-    <div class="nav-label">Main menu</div>
+    <nav aria-label="Main navigation">
 
-    <a href="dashboard.html" class="nav-item">Dashboard</a>
-    <a href="staff.html" class="nav-item">Staff management</a>
-    <a href="departments.html" class="nav-item">Departments & wards</a>
-    <a href="shifts.html" class="nav-item">Shift management</a>
-    <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
-  
-    <a href="nurse-availability.html" class="nav-item active">Nurse availability</a>
-    <div class="nav-label">Scheduling</div>
+      <div class="nav-label">WORKSPACE</div>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
 
+      <div class="nav-label">SCHEDULING</div>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item active" aria-current="page">Nurse availability</a>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
 
-    <a href="rosters.html" class="nav-item">Duty rosters</a>
-    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+      <div class="nav-label">MANAGEMENT</div>
+      <span class="nav-item disabled">Leave management</span>
 
-    <div class="nav-label">Administration</div>
+      <div class="nav-label">ADMINISTRATION</div>
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
 
-    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
-    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
-    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+      <div class="nav-label">ACCOUNT</div>
+      <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
 
-    <div class="nav-label">Account</div>
+    </nav>
 
-    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
   </aside>
 
   <main class="main">
@@ -572,6 +640,9 @@
   }
 
   async function loadAvailability() {
+    tableBody.innerHTML =
+      '<tr><td colspan="6" class="empty">Loading availability records...</td></tr>';
+
     const { data, error } = await supabaseClient
       .from("nurse_availability")
       .select("*")
@@ -705,11 +776,13 @@
   function showMessage(message, type) {
     formMessage.textContent = message;
     formMessage.className = "message " + type;
+    formMessage.style.display = "block";
   }
 
   function clearMessage() {
     formMessage.textContent = "";
     formMessage.className = "message";
+    formMessage.style.display = "none";
   }
 
   function resetForm() {
@@ -780,6 +853,7 @@
           .eq("id", recordId)
           .eq("facility_id", currentFacilityId)
           .select();
+
       } else {
         result = await supabaseClient
           .from("nurse_availability")
@@ -837,7 +911,12 @@
   document.getElementById("logoutBtn").addEventListener("click", async function(event) {
     event.preventDefault();
 
-    await supabaseClient.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("Unable to sign out: " + error.message);
+      return;
+    }
 
     window.location.href = "login.html";
   });
@@ -847,3 +926,4 @@
 
 </body>
 </html>
+```
