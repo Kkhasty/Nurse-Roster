@@ -57,6 +57,11 @@
       text-decoration: none;
     }
 
+    .nav-item:hover {
+      background: #24445f;
+      color: white;
+    }
+
     .nav-item.active {
       background: #24445f;
       color: white;
@@ -83,13 +88,14 @@
     }
 
     .topbar {
-      height: 76px;
+      min-height: 76px;
       background: white;
       border-bottom: 1px solid #e8edf2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 35px;
+      padding: 12px 35px;
+      gap: 15px;
     }
 
     .topbar-title {
@@ -102,6 +108,7 @@
       align-items: center;
       gap: 14px;
       font-size: 13px;
+      flex-wrap: wrap;
     }
 
     .avatar {
@@ -114,6 +121,7 @@
       align-items: center;
       justify-content: center;
       font-weight: bold;
+      flex-shrink: 0;
     }
 
     .logout-btn {
@@ -123,6 +131,10 @@
       padding: 9px 14px;
       border-radius: 6px;
       cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #f5f7fa;
     }
 
     .content {
@@ -219,6 +231,7 @@
       border: 1px solid #e8edf2;
       border-radius: 10px;
       padding: 23px;
+      min-width: 0;
     }
 
     .panel h3 {
@@ -240,9 +253,18 @@
     }
 
     .module {
+      display: block;
       border: 1px solid #e9eef2;
       padding: 16px;
       border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .2s, background .2s;
+    }
+
+    .module:hover {
+      border-color: #39c6b0;
+      background: #f8fcfb;
     }
 
     .module strong {
@@ -280,6 +302,13 @@
       font-size: 11px;
     }
 
+    .status-message {
+      color: #b45309;
+      font-size: 13px;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+
     .footer {
       color: #98a3af;
       font-size: 11px;
@@ -287,25 +316,58 @@
     }
 
     @media (max-width: 1050px) {
-      .overview-grid { grid-template-columns: repeat(2, 1fr); }
+      .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     @media (max-width: 750px) {
       .app-layout { display: block; }
-      .sidebar { width: 100%; padding: 17px; }
+
+      .sidebar {
+        width: 100%;
+        padding: 17px;
+      }
+
       .brand { margin: 0 0 15px 5px; }
-      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 0 18px; height: 65px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
       .content { padding: 24px 18px; }
-      .workspace-grid { grid-template-columns: 1fr; }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 480px) {
-      .overview-grid { grid-template-columns: 1fr; }
-      .module-list { grid-template-columns: 1fr; }
+      .overview-grid,
+      .module-list {
+        grid-template-columns: 1fr;
+      }
+
       .welcome-row h1 { font-size: 22px; }
+
+      .user-area { gap: 8px; }
     }
   </style>
 </head>
@@ -319,16 +381,18 @@
 
     <nav>
       <div class="nav-label">WORKSPACE</div>
+
       <a href="dashboard.html" class="nav-item active">Dashboard</a>
-     <a href="staff.html" class="nav-item">Staff management</a>
-  <a href="departments.html" class="nav-item">Departments & wards</a>
-<a href="shifts.html" class="nav-item">Shift management</a>
-<a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-     <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
       <span class="nav-item disabled">Leave management</span>
 
       <div class="nav-label">ADMINISTRATION</div>
+
       <span class="nav-item disabled">Reports</span>
       <span class="nav-item disabled">Notifications</span>
       <span class="nav-item disabled">Subscription & billing</span>
@@ -372,25 +436,25 @@
 
         <div class="overview-card">
           <div class="card-label">Registered staff</div>
-         <div class="card-value" id="staffCount">—</div>
+          <div class="card-value" id="staffCount">—</div>
           <div class="card-note">Staff records will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Departments</div>
-         <div class="card-value" id="departmentCount">—</div>
+          <div class="card-value" id="departmentCount">—</div>
           <div class="card-note">Department records will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Active rosters</div>
-       <div class="card-value" id="rosterCount">—</div>
+          <div class="card-value" id="rosterCount">—</div>
           <div class="card-note">Published schedules will appear here</div>
         </div>
 
         <div class="overview-card">
           <div class="card-label">Pending leave requests</div>
-         <div class="card-value" id="leaveCount">—</div>
+          <div class="card-value" id="leaveCount">—</div>
           <div class="card-note">Leave requests will appear here</div>
         </div>
 
@@ -405,25 +469,36 @@
           </p>
 
           <div class="module-list">
-            <div class="module">
+
+            <a href="staff.html" class="module">
               <strong>Staff management</strong>
               <span>Manage nurse profiles and employment records.</span>
-            </div>
+            </a>
 
-            <div class="module">
+            <a href="departments.html" class="module">
               <strong>Departments & wards</strong>
               <span>Organise your facility structure.</span>
-            </div>
+            </a>
 
-            <div class="module">
+            <a href="shifts.html" class="module">
               <strong>Shift management</strong>
               <span>Configure duty shifts and working hours.</span>
-            </div>
+            </a>
 
-            <div class="module">
+            <a href="staffing-requirements.html" class="module">
+              <strong>Staffing requirements</strong>
+              <span>Set the minimum nursing coverage for each ward and shift.</span>
+            </a>
+
+            <a href="nurse-availability.html" class="module">
+              <strong>Nurse availability</strong>
+              <span>Record staff availability and scheduling preferences.</span>
+            </a>
+
+            <a href="rosters.html" class="module">
               <strong>Duty rosters</strong>
               <span>Prepare and manage staff schedules.</span>
-            </div>
+            </a>
 
             <div class="module">
               <strong>Leave management</strong>
@@ -434,6 +509,7 @@
               <strong>Reports</strong>
               <span>Review workforce and scheduling reports.</span>
             </div>
+
           </div>
         </div>
 
@@ -466,7 +542,7 @@
 
       </section>
 
-      <div id="statusMessage" style="color:#b45309; font-size:13px; margin-top:20px;"></div>
+      <div id="statusMessage" class="status-message" role="status"></div>
 
       <footer class="footer">
         © 2026 NurseRoster. Healthcare workforce management.
@@ -480,155 +556,163 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
-
 <script>
   async function loadDashboard() {
-    const { data: { user }, error: userError } =
-      await supabaseClient.auth.getUser();
+    const statusMessage = document.getElementById("statusMessage");
 
-    if (userError || !user) {
-      window.location.href = "login.html";
-      return;
-    }
+    try {
+      statusMessage.textContent = "";
 
-    const { data: memberships, error: membershipError } =
-      await supabaseClient
-        .from("facility_members")
-        .select("facility_id, role")
-        .eq("user_id", user.id);
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
 
-    if (membershipError) {
-      document.getElementById("statusMessage").textContent =
-        "Unable to load your facility membership. Please refresh the page.";
-      return;
-    }
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
 
-    if (!memberships || memberships.length === 0) {
-      window.location.href = "setup-facility.html";
-      return;
-    }
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
 
-    const membership = memberships[0];
-    const facilityId = membership.facility_id;
+      if (membershipError) throw membershipError;
 
-    const { data: facility, error: facilityError } =
-      await supabaseClient
-        .from("facilities")
-        .select("name, facility_type, subscription_status")
-        .eq("id", facilityId)
-        .single();
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
 
-    if (facilityError || !facility) {
-      document.getElementById("statusMessage").textContent =
-        "Unable to retrieve facility information.";
-      return;
-    }
+      const membership = memberships[0];
+      const facilityId = membership.facility_id;
 
-    const displayName =
-      user.user_metadata?.full_name ||
-      user.email?.split("@")[0] ||
-      "Administrator";
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name, facility_type, subscription_status")
+          .eq("id", facilityId)
+          .single();
 
-    const role = membership.role.replaceAll("_", " ");
+      if (facilityError) throw facilityError;
 
-    // Display facility and administrator information
-    document.getElementById("welcomeHeading").textContent =
-      "Welcome, " + displayName;
+      if (!facility) {
+        throw new Error("Facility information could not be found.");
+      }
 
-    document.getElementById("facilityDetails").textContent =
-      facility.name + " | " + (facility.facility_type || "Healthcare facility");
+      const displayName =
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "Administrator";
 
-    document.getElementById("userName").textContent = displayName;
+      const role = membership.role.replaceAll("_", " ");
 
-    document.getElementById("userAvatar").textContent =
-      displayName.charAt(0).toUpperCase();
+      document.getElementById("welcomeHeading").textContent =
+        "Welcome, " + displayName;
 
-    document.getElementById("facilityBadge").textContent =
-      role.toUpperCase();
+      document.getElementById("facilityDetails").textContent =
+        facility.name + " | " +
+        (facility.facility_type || "Healthcare facility");
 
-    document.getElementById("accountFacility").textContent = facility.name;
+      document.getElementById("userName").textContent = displayName;
 
-    document.getElementById("accountType").textContent =
-      facility.facility_type || "Not specified";
+      document.getElementById("userAvatar").textContent =
+        displayName.charAt(0).toUpperCase();
 
-    document.getElementById("accountRole").textContent = role;
+      document.getElementById("facilityBadge").textContent =
+        role.toUpperCase();
 
-    document.getElementById("subscriptionStatus").textContent =
-      facility.subscription_status || "Not available";
+      document.getElementById("accountFacility").textContent =
+        facility.name;
 
+      document.getElementById("accountType").textContent =
+        facility.facility_type || "Not specified";
 
-    // Retrieve live dashboard statistics
-    const [
-      staffResult,
-      departmentResult,
-      rosterResult,
-      leaveResult
-    ] = await Promise.all([
+      document.getElementById("accountRole").textContent = role;
 
-      supabaseClient
-        .from("nurses")
-        .select("*", { count: "exact", head: true })
-        .eq("facility_id", facilityId),
+      document.getElementById("subscriptionStatus").textContent =
+        facility.subscription_status || "Not available";
 
-      supabaseClient
-        .from("departments")
-        .select("*", { count: "exact", head: true })
-        .eq("facility_id", facilityId),
+      const [
+        staffResult,
+        departmentResult,
+        rosterResult,
+        leaveResult
+      ] = await Promise.all([
 
-      supabaseClient
-        .from("roster_periods")
-        .select("*", { count: "exact", head: true })
-        .eq("facility_id", facilityId)
-        .eq("status", "published"),
+        supabaseClient
+          .from("nurses")
+          .select("*", { count: "exact", head: true })
+          .eq("facility_id", facilityId),
 
-      supabaseClient
-        .from("leave_requests")
-        .select("*", { count: "exact", head: true })
-        .eq("facility_id", facilityId)
-        .eq("status", "pending")
+        supabaseClient
+          .from("departments")
+          .select("*", { count: "exact", head: true })
+          .eq("facility_id", facilityId),
 
-    ]);
+        supabaseClient
+          .from("roster_periods")
+          .select("*", { count: "exact", head: true })
+          .eq("facility_id", facilityId)
+          .eq("status", "published"),
 
-    // Display statistics
-    document.getElementById("staffCount").textContent =
-      staffResult.error ? "—" : staffResult.count ?? 0;
+        supabaseClient
+          .from("leave_requests")
+          .select("*", { count: "exact", head: true })
+          .eq("facility_id", facilityId)
+          .eq("status", "pending")
 
-    document.getElementById("departmentCount").textContent =
-      departmentResult.error ? "—" : departmentResult.count ?? 0;
+      ]);
 
-    document.getElementById("rosterCount").textContent =
-      rosterResult.error ? "—" : rosterResult.count ?? 0;
+      document.getElementById("staffCount").textContent =
+        staffResult.error ? "—" : staffResult.count ?? 0;
 
-    document.getElementById("leaveCount").textContent =
-      leaveResult.error ? "—" : leaveResult.count ?? 0;
+      document.getElementById("departmentCount").textContent =
+        departmentResult.error ? "—" : departmentResult.count ?? 0;
 
-    if (
-      staffResult.error ||
-      departmentResult.error ||
-      rosterResult.error ||
-      leaveResult.error
-    ) {
-      document.getElementById("statusMessage").textContent =
-        "Some dashboard statistics could not be loaded.";
+      document.getElementById("rosterCount").textContent =
+        rosterResult.error ? "—" : rosterResult.count ?? 0;
+
+      document.getElementById("leaveCount").textContent =
+        leaveResult.error ? "—" : leaveResult.count ?? 0;
+
+      if (
+        staffResult.error ||
+        departmentResult.error ||
+        rosterResult.error ||
+        leaveResult.error
+      ) {
+        statusMessage.textContent =
+          "Some dashboard statistics could not be loaded. Please refresh or check your database permissions.";
+      }
+
+    } catch (error) {
+      console.error("Dashboard loading error:", error);
+
+      statusMessage.textContent =
+        "Unable to load the dashboard: " +
+        (error.message || "An unexpected error occurred.");
     }
   }
 
-  // Sign out
   document.getElementById("logoutBtn").addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
+    try {
+      const { error } = await supabaseClient.auth.signOut();
 
-    if (error) {
+      if (error) throw error;
+
+      window.location.href = "login.html";
+
+    } catch (error) {
+      console.error("Sign out error:", error);
       alert("Unable to sign out. Please try again.");
-      return;
     }
-
-    window.location.href = "login.html";
   });
 
-  // Load dashboard
   loadDashboard();
 </script>
-
 
 </body>
 </html>
