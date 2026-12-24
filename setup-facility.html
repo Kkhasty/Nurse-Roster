@@ -227,19 +227,22 @@
 
                 const user = authData.user;
 
-                const fullName =
-                    user.user_metadata?.full_name ||
-                    user.email?.split("@")[0] ||
-                    "Facility Administrator";
+               const fullName =
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "Facility Administrator";
 
-                const { data, error } = await supabaseClient.rpc(
-                    "create_facility_with_admin",
+const adminPhone =
+    user.user_metadata?.phone || "";
+
+const { data, error } = await supabaseClient.rpc(
+    "create_facility_with_admin",
                     {
                         p_name: name,
                         p_full_name: fullName,
                         p_facility_type: facilityType || null,
                         p_address: address || null,
-                        p_phone: phone || null,
+                        p_phone: phone || adminPhone || null,
                         p_email: email || null
                     }
                 );
