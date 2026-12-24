@@ -1,0 +1,1114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Management | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #263445;
+      font-family: Arial, sans-serif;
+    }
+
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: #24445f;
+      color: white;
+    }
+
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+      border-left: 3px solid #39c6b0;
+    }
+
+    .nav-item.disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 35px;
+      gap: 15px;
+    }
+
+    .topbar-title { font-size: 15px; font-weight: 600; }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #f5f7fa; }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .page-heading { margin-bottom: 28px; }
+
+    .eyebrow {
+      color: #0b9b89;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 0 0 9px;
+      color: #1d3044;
+    }
+
+    .page-heading p {
+      color: #748294;
+      font-size: 14px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 23px;
+    }
+
+    .overview-card {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 21px;
+      min-height: 112px;
+    }
+
+    .card-label {
+      color: #758395;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+
+    .card-value {
+      font-size: 23px;
+      font-weight: 700;
+      color: #263b50;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 17px;
+      color: #263b50;
+      margin: 0 0 8px;
+    }
+
+    .panel-description {
+      color: #8390a0;
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filters input,
+    .filters select {
+      padding: 10px 12px;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #263445;
+      background: white;
+      min-width: 180px;
+    }
+
+    .filters input { flex: 1; }
+
+    .filters input:focus,
+    .filters select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #159b8b;
+      box-shadow: 0 0 0 3px rgba(21,155,139,.10);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #718096;
+      font-size: 11px;
+      text-transform: uppercase;
+      background: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .staff-name {
+      font-weight: 600;
+      color: #30465c;
+    }
+
+    .staff-id {
+      display: block;
+      color: #8794a3;
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status.pending {
+      background: #fff4df;
+      color: #a15c00;
+    }
+
+    .status.approved {
+      background: #e5f7ef;
+      color: #14734c;
+    }
+
+    .status.rejected {
+      background: #fdecec;
+      color: #b42318;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 2px;
+    }
+
+    .btn-primary {
+      background: #087f70;
+      color: white;
+    }
+
+    .btn-primary:hover { background: #06695d; }
+
+    .btn-danger {
+      background: #fdecec;
+      color: #b42318;
+    }
+
+    .btn-danger:hover { background: #fbdada; }
+
+    .btn-secondary {
+      background: #edf2f6;
+      color: #34495e;
+      border: 1px solid #dce3ea;
+    }
+
+    .btn-secondary:hover { background: #e3eaf0; }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .empty {
+      text-align: center;
+      color: #718096;
+      padding: 35px 10px;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 17px;
+      line-height: 1.5;
+    }
+
+    .message.success {
+      display: block;
+      background: #e5f7ef;
+      color: #14734c;
+    }
+
+    .message.error {
+      display: block;
+      background: #fdecec;
+      color: #b42318;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 35, 55, .55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.18);
+    }
+
+    .modal h2 {
+      margin: 0 0 9px;
+      color: #263b50;
+      font-size: 19px;
+    }
+
+    .modal p {
+      color: #748294;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #42566a;
+      margin-bottom: 8px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      padding: 11px 12px;
+      border: 1px solid #dce3ea;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .footer {
+      color: #98a3af;
+      font-size: 11px;
+      padding: 30px 0 10px;
+    }
+
+    @media(max-width: 1050px) {
+      .overview-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media(max-width: 750px) {
+      .app-layout { display: block; }
+      .sidebar { width: 100%; padding: 17px; }
+      .brand { margin: 0 0 15px 5px; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-item { padding: 9px; margin: 0; }
+      .topbar { padding: 12px 18px; min-height: 65px; }
+      .content { padding: 24px 18px; }
+    }
+
+    @media(max-width: 550px) {
+      .overview-grid { grid-template-columns: 1fr; }
+      .user-area { gap: 8px; }
+      h1 { font-size: 23px; }
+      .panel { padding: 17px; }
+      .filters input, .filters select { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
+
+    <nav aria-label="Main navigation">
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
+      <div class="nav-label">SCHEDULING</div>
+
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
+      <a href="leave-management.html" class="nav-item active" aria-current="page">Leave management</a>
+
+      <div class="nav-label">ADMINISTRATION</div>
+
+      <span class="nav-item disabled">Reports</span>
+      <span class="nav-item disabled">Notifications</span>
+      <span class="nav-item disabled">Subscription & billing</span>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-title">Leave management</div>
+
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">N</div>
+        <span id="userName">Administrator</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <section class="page-heading">
+        <div class="eyebrow">STAFF ADMINISTRATION</div>
+        <h1>Leave management</h1>
+        <p>Review staff leave applications and manage their approval status.</p>
+      </section>
+
+      <section class="overview-grid">
+
+        <div class="overview-card">
+          <div class="card-label">Total applications</div>
+          <div class="card-value" id="totalCount">—</div>
+        </div>
+
+        <div class="overview-card">
+          <div class="card-label">Pending applications</div>
+          <div class="card-value" id="pendingCount">—</div>
+        </div>
+
+        <div class="overview-card">
+          <div class="card-label">Approved applications</div>
+          <div class="card-value" id="approvedCount">—</div>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Leave applications</h2>
+            <p class="panel-description">
+              View applications submitted by staff members in your facility.
+            </p>
+          </div>
+        </div>
+
+        <div id="pageMessage" class="message" role="status"></div>
+
+        <div class="filters">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search by staff name or leave type..."
+            aria-label="Search leave applications"
+          >
+
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff member</th>
+                <th>Leave type</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="leaveTableBody">
+              <tr>
+                <td colspan="7" class="empty">Loading leave applications...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        © 2026 NurseRoster. Healthcare workforce management.
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <h2 id="modalTitle">Review leave application</h2>
+
+    <p id="modalDescription">
+      Add an optional note before submitting your decision.
+    </p>
+
+    <label for="reviewNotes">Review notes</label>
+    <textarea
+      id="reviewNotes"
+      maxlength="1000"
+      placeholder="Enter an optional explanation or note..."
+    ></textarea>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="closeModalBtn">
+        Cancel
+      </button>
+
+      <button type="button" class="btn btn-primary" id="confirmReviewBtn">
+        Confirm decision
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let currentRole = null;
+  let leaveApplications = [];
+  let selectedApplicationId = null;
+  let selectedDecision = null;
+
+  const allowedRoles = [
+    "super_admin",
+    "nurse_in_charge",
+    "assistant_in_charge"
+  ];
+
+  const tableBody = document.getElementById("leaveTableBody");
+  const pageMessage = document.getElementById("pageMessage");
+  const reviewModal = document.getElementById("reviewModal");
+  const confirmReviewBtn = document.getElementById("confirmReviewBtn");
+
+  function isManagement() {
+    return allowedRoles.includes(currentRole);
+  }
+
+  function showMessage(message, type) {
+    pageMessage.textContent = message;
+    pageMessage.className = "message " + type;
+  }
+
+  function clearMessage() {
+    pageMessage.textContent = "";
+    pageMessage.className = "message";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
+
+  function formatDate(dateValue) {
+    if (!dateValue) return "--";
+
+    const date = new Date(dateValue + "T00:00:00");
+
+    if (Number.isNaN(date.getTime())) return dateValue;
+
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function formatLeaveType(value) {
+    if (!value) return "Not specified";
+
+    return String(value)
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+
+  async function initializePage() {
+    try {
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      if (!isManagement()) {
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const displayName =
+        user.user_metadata?.full_name ||
+        user.email ||
+        "Administrator";
+
+      document.getElementById("userName").textContent = displayName;
+      document.getElementById("userAvatar").textContent =
+        displayName.charAt(0).toUpperCase();
+
+      await loadLeaveApplications();
+
+    } catch (error) {
+      console.error("Leave management initialization error:", error);
+
+      showMessage(
+        "Unable to load leave management: " + error.message,
+        "error"
+      );
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty">
+            Unable to load leave applications. Please refresh the page.
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  async function loadLeaveApplications() {
+    const { data, error } = await supabaseClient
+      .from("leave_requests")
+      .select(`
+        id,
+        facility_id,
+        nurse_id,
+        leave_type,
+        start_date,
+        end_date,
+        reason,
+        status,
+        reviewed_by,
+        review_notes,
+        created_at
+      `)
+      .eq("facility_id", currentFacilityId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    leaveApplications = data || [];
+
+    await loadNurseNames();
+    updateOverview();
+    renderApplications();
+  }
+
+  async function loadNurseNames() {
+    const nurseIds = [
+      ...new Set(
+        leaveApplications
+          .map(application => application.nurse_id)
+          .filter(Boolean)
+      )
+    ];
+
+    if (nurseIds.length === 0) return;
+
+    const { data, error } = await supabaseClient
+      .from("nurses")
+      .select("id, full_name, staff_id")
+      .eq("facility_id", currentFacilityId)
+      .in("id", nurseIds);
+
+    if (error) {
+      console.error("Unable to load staff names:", error);
+      return;
+    }
+
+    const nurseMap = new Map(
+      (data || []).map(nurse => [nurse.id, nurse])
+    );
+
+    leaveApplications = leaveApplications.map(application => ({
+      ...application,
+      nurse: nurseMap.get(application.nurse_id) || null
+    }));
+  }
+
+  function updateOverview() {
+    const total = leaveApplications.length;
+
+    const pending = leaveApplications.filter(
+      item => item.status === "pending"
+    ).length;
+
+    const approved = leaveApplications.filter(
+      item => item.status === "approved"
+    ).length;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("approvedCount").textContent = approved;
+  }
+
+  function renderApplications() {
+    const searchValue =
+      document.getElementById("searchInput").value
+        .trim()
+        .toLowerCase();
+
+    const statusValue =
+      document.getElementById("statusFilter").value;
+
+    const filtered = leaveApplications.filter(application => {
+      const nurseName =
+        application.nurse?.full_name || "";
+
+      const leaveType =
+        formatLeaveType(application.leave_type);
+
+      const matchesSearch =
+        nurseName.toLowerCase().includes(searchValue) ||
+        leaveType.toLowerCase().includes(searchValue) ||
+        String(application.reason || "").toLowerCase().includes(searchValue);
+
+      const matchesStatus =
+        statusValue === "all" ||
+        application.status === statusValue;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    if (filtered.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty">
+            No leave applications match your search.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tableBody.innerHTML = filtered.map(application => {
+      const nurseName =
+        application.nurse?.full_name || "Staff record unavailable";
+
+      const staffId =
+        application.nurse?.staff_id || "";
+
+      const status =
+        ["pending", "approved", "rejected"].includes(application.status)
+          ? application.status
+          : "pending";
+
+      let actions = '<span style="color:#8794a3;">No actions</span>';
+
+      if (status === "pending") {
+        actions = `
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-action="approve"
+            data-id="${escapeHTML(application.id)}"
+          >Approve</button>
+
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-action="reject"
+            data-id="${escapeHTML(application.id)}"
+          >Reject</button>
+        `;
+      }
+
+      return `
+        <tr>
+          <td>
+            <span class="staff-name">${escapeHTML(nurseName)}</span>
+            ${staffId
+              ? `<span class="staff-id">${escapeHTML(staffId)}</span>`
+              : ""}
+          </td>
+
+          <td>${escapeHTML(formatLeaveType(application.leave_type))}</td>
+          <td>${escapeHTML(formatDate(application.start_date))}</td>
+          <td>${escapeHTML(formatDate(application.end_date))}</td>
+          <td>${escapeHTML(application.reason || "--")}</td>
+
+          <td>
+            <span class="status ${status}">
+              ${escapeHTML(status)}
+            </span>
+          </td>
+
+          <td>${actions}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function openReviewModal(applicationId, decision) {
+    const application = leaveApplications.find(
+      item => item.id === applicationId
+    );
+
+    if (!application || application.status !== "pending") return;
+
+    selectedApplicationId = applicationId;
+    selectedDecision = decision;
+
+    const isApproval = decision === "approved";
+
+    document.getElementById("modalTitle").textContent =
+      isApproval ? "Approve leave application" : "Reject leave application";
+
+    document.getElementById("modalDescription").textContent =
+      isApproval
+        ? "Confirm that you want to approve this leave application. You may add an optional note."
+        : "Confirm that you want to reject this leave application. You may add an optional explanation.";
+
+    document.getElementById("reviewNotes").value = "";
+
+    confirmReviewBtn.textContent =
+      isApproval ? "Approve application" : "Reject application";
+
+    confirmReviewBtn.className =
+      isApproval ? "btn btn-primary" : "btn btn-danger";
+
+    reviewModal.classList.add("show");
+  }
+
+  function closeReviewModal() {
+    reviewModal.classList.remove("show");
+    selectedApplicationId = null;
+    selectedDecision = null;
+    confirmReviewBtn.disabled = false;
+  }
+
+  async function submitReview() {
+    if (
+      !selectedApplicationId ||
+      !selectedDecision ||
+      !currentFacilityId ||
+      !isManagement()
+    ) {
+      return;
+    }
+
+    const application = leaveApplications.find(
+      item => item.id === selectedApplicationId
+    );
+
+    if (!application || application.status !== "pending") {
+      closeReviewModal();
+      showMessage(
+        "This application has already been reviewed. Please refresh the page.",
+        "error"
+      );
+      return;
+    }
+
+    const reviewNotes =
+      document.getElementById("reviewNotes").value.trim();
+
+    confirmReviewBtn.disabled = true;
+    confirmReviewBtn.textContent = "Saving...";
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("leave_requests")
+        .update({
+          status: selectedDecision,
+          reviewed_by: currentUser.id,
+          review_notes: reviewNotes || null
+        })
+        .eq("id", selectedApplicationId)
+        .eq("facility_id", currentFacilityId)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "The application was not updated. It may have already been reviewed. Refresh and try again."
+        );
+      }
+
+      const decisionText =
+        selectedDecision === "approved" ? "approved" : "rejected";
+
+      closeReviewModal();
+
+      await loadLeaveApplications();
+
+      showMessage(
+        "Leave application " + decisionText + " successfully.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Leave review error:", error);
+
+      confirmReviewBtn.disabled = false;
+      confirmReviewBtn.textContent =
+        selectedDecision === "approved"
+          ? "Approve application"
+          : "Reject application";
+
+      showMessage(
+        "Unable to update leave application: " + error.message,
+        "error"
+      );
+    }
+  }
+
+  tableBody.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const applicationId = button.dataset.id;
+    const action = button.dataset.action;
+
+    if (action === "approve") {
+      openReviewModal(applicationId, "approved");
+    }
+
+    if (action === "reject") {
+      openReviewModal(applicationId, "rejected");
+    }
+  });
+
+  document.getElementById("searchInput")
+    .addEventListener("input", renderApplications);
+
+  document.getElementById("statusFilter")
+    .addEventListener("change", renderApplications);
+
+  document.getElementById("closeModalBtn")
+    .addEventListener("click", closeReviewModal);
+
+  confirmReviewBtn.addEventListener("click", submitReview);
+
+  reviewModal.addEventListener("click", event => {
+    if (event.target === reviewModal) {
+      closeReviewModal();
+    }
+  });
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click", async () => {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.href = "login.html";
+
+      } catch (error) {
+        console.error("Sign out error:", error);
+
+        showMessage(
+          "Unable to sign out: " + error.message,
+          "error"
+        );
+      }
+    });
+
+  initializePage();
+</script>
+
+</body>
+</html>
