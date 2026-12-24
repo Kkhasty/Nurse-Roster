@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift Management | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #172b4d;
+      font-family: Arial, sans-serif;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #10243e;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 35px;
+    }
+
+    .brand span { color: #25c2a0; }
+
+    .nav-label {
+      color: #94a8c1;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px;
+      color: #d6e1ee;
+      text-decoration: none;
+      border-radius: 7px;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: #1e3a59;
+      color: white;
+    }
+
+    .nav-item.active { border-left: 3px solid #25c2a0; }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 15px;
+    }
+
+    .topbar h1 { margin: 0 0 7px; font-size: 25px; }
+
+    .muted { color: #718096; font-size: 14px; }
+
+    .user-info {
+      color: #50627a;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px rgba(20, 45, 75, .05);
+    }
+
+    .panel h2 { font-size: 18px; margin: 0 0 8px; }
+
+    .panel-description {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .form-group { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dce3ec;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #172b4d;
+      background: white;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #20a88c;
+      box-shadow: 0 0 0 3px rgba(32,168,140,.1);
+    }
+
+    input[type="color"] {
+      height: 43px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      padding: 11px 17px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #087f70;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #066c60; }
+
+    .btn-secondary {
+      background: #e8edf4;
+      color: #33465e;
+    }
+
+    .btn-small {
+      padding: 7px 11px;
+      font-size: 12px;
+      margin: 2px;
+    }
+
+    .message {
+      padding: 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .success { background: #e5f7ef; color: #14734c; }
+    .error { background: #fdecec; color: #b42318; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 550px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      font-size: 11px;
+      text-transform: uppercase;
+      background: #f8fafc;
+    }
+
+    .shift-name {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+    }
+
+    .shift-color {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      color: #718096;
+      padding: 35px 10px;
+    }
+
+    .status-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #718096;
+    }
+
+    @media(max-width: 950px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 650px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; padding: 18px; }
+      .brand { margin-bottom: 15px; }
+      .main { padding: 18px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .user-info { text-align: left; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <div class="nav-label">Main menu</div>
+
+    <a href="dashboard.html" class="nav-item">Dashboard</a>
+    <a href="staff.html" class="nav-item">Staff management</a>
+    <a href="departments.html" class="nav-item">Departments & wards</a>
+    <a href="shifts.html" class="nav-item active">Shift management</a>
+
+    <div class="nav-label">Scheduling</div>
+    <a href="#" class="nav-item" style="opacity:.55">Duty rosters</a>
+    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+
+    <div class="nav-label">Administration</div>
+    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
+    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
+    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+
+    <div class="nav-label">Account</div>
+    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1>Shift Management</h1>
+        <div class="muted">Configure the shifts used for staff scheduling.</div>
+      </div>
+
+      <div class="user-info">
+        <div id="facilityName">Loading facility...</div>
+        <div id="userName">Loading user...</div>
+      </div>
+    </header>
+
+    <div class="content-grid">
+
+      <section class="panel">
+        <h2 id="formTitle">Create new shift</h2>
+
+        <div class="panel-description">
+          Define shift names, working hours and colours for your facility.
+        </div>
+
+        <div id="formMessage" class="message"></div>
+
+        <form id="shiftForm">
+
+          <div class="form-group">
+            <label for="shiftName">Shift name *</label>
+            <input
+              type="text"
+              id="shiftName"
+              placeholder="e.g. Day Shift"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="time-grid">
+
+            <div class="form-group">
+              <label for="startTime">Start time *</label>
+              <input type="time" id="startTime" required>
+            </div>
+
+            <div class="form-group">
+              <label for="endTime">End time *</label>
+              <input type="time" id="endTime" required>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label for="shiftColor">Shift colour</label>
+            <input type="color" id="shiftColor" value="#087f70">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              rows="3"
+              maxlength="500"
+              placeholder="Optional shift details"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="saveBtn">
+            Save shift
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="cancelBtn"
+            style="display:none; width:100%; margin-top:9px;"
+          >
+            Cancel editing
+          </button>
+
+        </form>
+
+        <div class="status-note">
+          Shift times are configured using your facility's local time.
+          An end time earlier than the start time represents an overnight shift.
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Configured shifts</h2>
+
+        <div class="panel-description">
+          All shifts registered for your healthcare facility.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shift</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="shiftTableBody">
+              <tr>
+                <td colspan="5" class="empty">Loading shifts...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let currentRole = null;
+  let shifts = [];
+  let editingShiftId = null;
+
+  const form = document.getElementById("shiftForm");
+  const formMessage = document.getElementById("formMessage");
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const tableBody = document.getElementById("shiftTableBody");
+
+  async function initializePage() {
+    try {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      const allowedRoles = [
+        "super_admin",
+        "nurse_in_charge",
+        "assistant_in_charge"
+      ];
+
+      if (!allowedRoles.includes(currentRole)) {
+        alert("You do not have permission to manage shifts.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name")
+          .eq("id", currentFacilityId)
+          .single();
+
+      if (facilityError) throw facilityError;
+
+      document.getElementById("facilityName").textContent =
+        facility.name;
+
+      document.getElementById("userName").textContent =
+        user.user_metadata?.full_name || user.email;
+
+      await loadShifts();
+
+    } catch (error) {
+      console.error("Page initialization error:", error);
+      showMessage("Unable to load shift management: " + error.message, "error");
+    }
+  }
+
+  async function loadShifts() {
+    const { data, error } = await supabaseClient
+      .from("shifts")
+      .select("id, name, start_time, end_time, color, description")
+      .eq("facility_id", currentFacilityId)
+      .order("start_time", { ascending: true });
+
+    if (error) throw error;
+
+    shifts = data || [];
+    renderShifts();
+  }
+
+  function formatTime(time) {
+    if (!time) return "--";
+
+    const parts = time.split(":");
+    let hour = Number(parts[0]);
+    const minute = parts[1];
+
+    const suffix = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+
+    return hour + ":" + minute + " " + suffix;
+  }
+
+  function renderShifts() {
+    if (shifts.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty">
+            No shifts have been created yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tableBody.innerHTML = "";
+
+    shifts.forEach(shift => {
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      const nameWrapper = document.createElement("div");
+      nameWrapper.className = "shift-name";
+
+      const colorDot = document.createElement("span");
+      colorDot.className = "shift-color";
+      colorDot.style.backgroundColor = shift.color || "#087f70";
+
+      const nameText = document.createElement("span");
+      nameText.textContent = shift.name;
+
+      nameWrapper.append(colorDot, nameText);
+      nameCell.appendChild(nameWrapper);
+
+      const startCell = document.createElement("td");
+      startCell.textContent = formatTime(shift.start_time);
+
+      const endCell = document.createElement("td");
+      endCell.textContent = formatTime(shift.end_time);
+
+      const descriptionCell = document.createElement("td");
+      descriptionCell.textContent = shift.description || "--";
+
+      const actionCell = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "btn btn-secondary btn-small";
+      editButton.textContent = "Edit";
+      editButton.addEventListener("click", () => editShift(shift.id));
+
+      actionCell.appendChild(editButton);
+
+      row.append(
+        nameCell,
+        startCell,
+        endCell,
+        descriptionCell,
+        actionCell
+      );
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+    formMessage.style.display = "block";
+  }
+
+  function resetForm() {
+    form.reset();
+    editingShiftId = null;
+
+    document.getElementById("formTitle").textContent =
+      "Create new shift";
+
+    saveBtn.textContent = "Save shift";
+    cancelBtn.style.display = "none";
+
+    document.getElementById("shiftColor").value = "#087f70";
+    formMessage.style.display = "none";
+  }
+
+  function editShift(id) {
+    const shift = shifts.find(item => item.id === id);
+    if (!shift) return;
+
+    editingShiftId = id;
+
+    document.getElementById("shiftName").value = shift.name;
+    document.getElementById("startTime").value =
+      shift.start_time.substring(0, 5);
+
+    document.getElementById("endTime").value =
+      shift.end_time.substring(0, 5);
+
+    document.getElementById("shiftColor").value =
+      shift.color || "#087f70";
+
+    document.getElementById("description").value =
+      shift.description || "";
+
+    document.getElementById("formTitle").textContent =
+      "Edit shift";
+
+    saveBtn.textContent = "Update shift";
+    cancelBtn.style.display = "block";
+
+    formMessage.style.display = "none";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const name = document.getElementById("shiftName").value.trim();
+    const startTime = document.getElementById("startTime").value;
+    const endTime = document.getElementById("endTime").value;
+    const color = document.getElementById("shiftColor").value;
+    const description =
+      document.getElementById("description").value.trim();
+
+    if (!name || !startTime || !endTime) {
+      showMessage("Please complete all required fields.", "error");
+      return;
+    }
+
+    const shiftData = {
+      name,
+      start_time: startTime,
+      end_time: endTime,
+      color,
+      description: description || null
+    };
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    try {
+      let result;
+
+      if (editingShiftId) {
+        result = await supabaseClient
+          .from("shifts")
+          .update(shiftData)
+          .eq("id", editingShiftId)
+          .eq("facility_id", currentFacilityId);
+      } else {
+        result = await supabaseClient
+          .from("shifts")
+          .insert({
+            ...shiftData,
+            facility_id: currentFacilityId
+          });
+      }
+
+      if (result.error) throw result.error;
+
+      showMessage(
+        editingShiftId
+          ? "Shift updated successfully."
+          : "Shift created successfully.",
+        "success"
+      );
+
+      resetForm();
+      await loadShifts();
+
+    } catch (error) {
+      console.error("Shift save error:", error);
+      showMessage("Unable to save shift: " + error.message, "error");
+
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = editingShiftId
+        ? "Update shift"
+        : "Save shift";
+    }
+  });
+
+  cancelBtn.addEventListener("click", resetForm);
+
+  document.getElementById("logoutBtn").addEventListener("click", async event => {
+    event.preventDefault();
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  initializePage();
+</script>
+
+</body>
+</html>
