@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #263445;
+      font-family: Arial, sans-serif;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: #142b43;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin: 0 0 40px 8px;
+    }
+
+    .brand span { color: #39c6b0; }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .nav-label {
+      color: #91a3b6;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      margin: 5px 0;
+      border-radius: 7px;
+      color: #d5e0ea;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: #24445f;
+      color: white;
+    }
+
+    .nav-item.active {
+      background: #24445f;
+      color: white;
+      border-left: 3px solid #39c6b0;
+    }
+
+    .nav-item.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .sidebar-bottom {
+      margin-top: 45px;
+      padding: 15px 10px;
+      border-top: 1px solid #344b61;
+      color: #b8c7d5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 76px;
+      background: white;
+      border-bottom: 1px solid #e8edf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 35px;
+      gap: 15px;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: #e0f4f0;
+      color: #087f70;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      border: 1px solid #dce3ea;
+      background: white;
+      color: #34495e;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #f5f7fa;
+    }
+
+    .content {
+      padding: 35px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .welcome-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      color: #0b9b89;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.3px;
+      margin-bottom: 10px;
+    }
+
+    .welcome-row h1 {
+      font-size: 27px;
+      margin: 0 0 9px;
+      color: #1d3044;
+    }
+
+    .welcome-row p {
+      color: #748294;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .facility-badge {
+      background: #e5f5f1;
+      color: #087f70;
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .section-heading {
+      font-size: 17px;
+      margin: 30px 0 17px;
+      color: #263b50;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .overview-card {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 22px;
+      min-height: 125px;
+    }
+
+    .card-label {
+      color: #758395;
+      font-size: 13px;
+      margin-bottom: 17px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #263b50;
+    }
+
+    .card-note {
+      color: #8794a3;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e8edf2;
+      border-radius: 10px;
+      padding: 23px;
+      min-width: 0;
+      margin-top: 22px;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #263b50;
+    }
+
+    .panel-description {
+      color: #8390a0;
+      font-size: 13px;
+      margin: 0 0 20px;
+      line-height: 1.6;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      border: 1px solid #dce5ec;
+      background: white;
+      color: #526477;
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #e5f5f1;
+      border-color: #bce8df;
+      color: #087f70;
+      font-weight: 600;
+    }
+
+    .notification-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notification-item {
+      display: flex;
+      gap: 15px;
+      padding: 17px 5px;
+      border-bottom: 1px solid #edf0f3;
+    }
+
+    .notification-item:last-child {
+      border-bottom: 0;
+    }
+
+    .notification-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e5f5f1;
+      color: #087f70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .notification-item.unread .notification-icon {
+      background: #fff3df;
+      color: #b7791f;
+    }
+
+    .notification-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .notification-heading strong {
+      color: #30465c;
+      font-size: 14px;
+    }
+
+    .unread-label {
+      background: #fff3df;
+      color: #a16207;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .read-label {
+      background: #e5f5f1;
+      color: #087f70;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+    }
+
+    .notification-message {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .notification-meta {
+      color: #98a3af;
+      font-size: 11px;
+      margin-top: 9px;
+    }
+
+    .empty-state {
+      padding: 35px 15px;
+      text-align: center;
+      color: #8794a3;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .status-message {
+      display: none;
+      padding: 13px 15px;
+      border-radius: 7px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status-message.error {
+      display: block;
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .status-message.success {
+      display: block;
+      background: #e5f5f1;
+      color: #087f70;
+    }
+
+    .footer {
+      color: #98a3af;
+      font-size: 11px;
+      padding: 30px 0 10px;
+    }
+
+    @media (max-width: 1050px) {
+      .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 750px) {
+      .app-layout { display: block; }
+
+      .sidebar {
+        width: 100%;
+        padding: 17px;
+      }
+
+      .brand { margin: 0 0 15px 5px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
+      .content { padding: 24px 18px; }
+    }
+
+    @media (max-width: 480px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome-row h1 { font-size: 22px; }
+
+      .user-area { gap: 8px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
+
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
+
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="staff.html" class="nav-item">Staff management</a>
+      <a href="departments.html" class="nav-item">Departments & wards</a>
+      <a href="shifts.html" class="nav-item">Shift management</a>
+      <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
+      <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
+      <div class="nav-label">SCHEDULING</div>
+
+      <a href="rosters.html" class="nav-item">Duty rosters</a>
+      <a href="roster-settings.html" class="nav-item">Roster rules & settings</a>
+      <a href="leave-management.html" class="nav-item">Leave management</a>
+
+      <div class="nav-label">ADMINISTRATION</div>
+
+      <a href="reports.html" class="nav-item">Reports</a>
+      <a href="notifications.html" class="nav-item active">Notifications</a>
+      <span class="nav-item disabled">Subscription & billing</span>
+    </nav>
+
+    <div class="sidebar-bottom">
+      NurseRoster<br>
+      Healthcare workforce management
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-title">Notifications</div>
+
+      <div class="user-area">
+        <div class="avatar" id="userAvatar">N</div>
+        <span id="userName">Loading...</span>
+        <button class="logout-btn" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow">FACILITY COMMUNICATION</div>
+          <h1>Notifications</h1>
+          <p>Stay informed about important updates and activities.</p>
+        </div>
+
+        <div class="facility-badge" id="facilityBadge">
+          Facility workspace
+        </div>
+      </section>
+
+      <div id="statusMessage" class="status-message" role="status"></div>
+
+      <h2 class="section-heading">Notification overview</h2>
+
+      <section class="overview-grid">
+
+        <div class="overview-card">
+          <div class="card-label">Total notifications</div>
+          <div class="card-value" id="totalCount">—</div>
+          <div class="card-note">Notifications available to your account</div>
+        </div>
+
+        <div class="overview-card">
+          <div class="card-label">Unread notifications</div>
+          <div class="card-value" id="unreadCount">—</div>
+          <div class="card-note">Notifications you have not read</div>
+        </div>
+
+        <div class="overview-card">
+          <div class="card-label">Read notifications</div>
+          <div class="card-value" id="readCount">—</div>
+          <div class="card-note">Notifications already marked as read</div>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h3>Recent notifications</h3>
+
+        <p class="panel-description">
+          View updates and messages associated with your account.
+        </p>
+
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="unread">Unread</button>
+          <button class="filter-btn" data-filter="read">Read</button>
+        </div>
+
+        <div class="notification-list" id="notificationList">
+          <div class="empty-state">Loading notifications...</div>
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        © 2026 NurseRoster. Healthcare workforce management.
+      </footer>
+
+    </div>
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUserId = null;
+  let currentFacilityId = null;
+  let allNotifications = [];
+  let activeFilter = "all";
+
+  function showMessage(message, type = "error") {
+    const box = document.getElementById("statusMessage");
+    box.textContent = message;
+    box.className = "status-message " + type;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date unavailable";
+    }
+
+    return date.toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function getNotificationIcon(type) {
+    const icons = {
+      leave: "L",
+      roster: "R",
+      staff: "S",
+      payment: "P",
+      general: "N"
+    };
+
+    return icons[String(type || "general").toLowerCase()] || "N";
+  }
+
+  async function loadNotifications() {
+    try {
+      const { data, error } = await supabaseClient
+        .from("notifications")
+        .select("id, title, message, notification_type, is_read, created_at")
+        .eq("facility_id", currentFacilityId)
+        .eq("user_id", currentUserId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      allNotifications = data || [];
+
+      updateOverview();
+      renderNotifications();
+
+    } catch (error) {
+      console.error("Notification loading error:", error);
+
+      document.getElementById("notificationList").innerHTML =
+        '<div class="empty-state">Unable to load notifications. Please refresh the page.</div>';
+
+      showMessage(error.message || "Unable to load notifications.");
+    }
+  }
+
+  function updateOverview() {
+    const total = allNotifications.length;
+    const unread = allNotifications.filter(item => !item.is_read).length;
+    const read = total - unread;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("unreadCount").textContent = unread;
+    document.getElementById("readCount").textContent = read;
+  }
+
+  function renderNotifications() {
+    const container = document.getElementById("notificationList");
+
+    let filtered = [...allNotifications];
+
+    if (activeFilter === "unread") {
+      filtered = filtered.filter(item => !item.is_read);
+    } else if (activeFilter === "read") {
+      filtered = filtered.filter(item => item.is_read);
+    }
+
+    if (!filtered.length) {
+      container.innerHTML =
+        '<div class="empty-state">No notifications found in this section.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const unread = !item.is_read;
+      const type = escapeHTML(item.notification_type || "general");
+
+      return `
+        <div class="notification-item ${unread ? "unread" : ""}">
+          <div class="notification-icon">
+            ${escapeHTML(getNotificationIcon(item.notification_type))}
+          </div>
+
+          <div class="notification-details">
+            <div class="notification-heading">
+              <strong>${escapeHTML(item.title)}</strong>
+              ${
+                unread
+                  ? '<span class="unread-label">Unread</span>'
+                  : '<span class="read-label">Read</span>'
+              }
+            </div>
+
+            <div class="notification-message">
+              ${escapeHTML(item.message)}
+            </div>
+
+            <div class="notification-meta">
+              ${type} &nbsp; | &nbsp; ${escapeHTML(formatDate(item.created_at))}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.querySelectorAll(".filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      activeFilter = button.dataset.filter;
+
+      renderNotifications();
+    });
+  });
+
+  async function loadPage() {
+    try {
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUserId = user.id;
+
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const displayName =
+        profile?.full_name ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "User";
+
+      document.getElementById("userName").textContent = displayName;
+
+      document.getElementById("userAvatar").textContent =
+        displayName.charAt(0).toUpperCase();
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name")
+          .eq("id", currentFacilityId)
+          .single();
+
+      if (facilityError) throw facilityError;
+
+      document.getElementById("facilityBadge").textContent =
+        facility.name;
+
+      await loadNotifications();
+
+    } catch (error) {
+      console.error("Notifications page error:", error);
+      showMessage(error.message || "Unable to load the notifications page.");
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) throw error;
+
+      window.location.href = "login.html";
+
+    } catch (error) {
+      console.error("Sign out error:", error);
+      showMessage("Unable to sign out. Please try again.");
+    }
+  });
+
+  loadPage();
+</script>
+
+</body>
+</html>
