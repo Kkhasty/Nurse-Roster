@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duty Rosters | NurseRoster</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #172b4d;
+      font-family: Arial, sans-serif;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      background: #10243e;
+      color: white;
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 35px;
+    }
+
+    .brand span { color: #25c2a0; }
+
+    .nav-label {
+      color: #94a8c1;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin: 25px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px;
+      color: #d6e1ee;
+      text-decoration: none;
+      border-radius: 7px;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: #1e3a59;
+      color: white;
+    }
+
+    .nav-item.active { border-left: 3px solid #25c2a0; }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .topbar h1 { margin: 0 0 7px; font-size: 25px; }
+
+    .muted { color: #718096; font-size: 14px; }
+
+    .user-info {
+      color: #50627a;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 11px;
+      padding: 21px;
+      box-shadow: 0 3px 14px rgba(20,45,75,.05);
+    }
+
+    .stat-label {
+      color: #718096;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat-number {
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px rgba(20,45,75,.05);
+    }
+
+    .panel h2 { font-size: 18px; margin: 0 0 8px; }
+
+    .panel-description {
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .form-group { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dce3ec;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #172b4d;
+      background: white;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #20a88c;
+      box-shadow: 0 0 0 3px rgba(32,168,140,.1);
+    }
+
+    .btn {
+      border: none;
+      padding: 11px 17px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #087f70;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #066c60; }
+
+    .btn-small {
+      padding: 7px 11px;
+      font-size: 12px;
+      margin: 2px;
+    }
+
+    .btn-secondary {
+      background: #e8edf4;
+      color: #33465e;
+    }
+
+    .message {
+      padding: 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .success { background: #e5f7ef; color: #14734c; }
+    .error { background: #fdecec; color: #b42318; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      font-size: 11px;
+      text-transform: uppercase;
+      background: #f8fafc;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-draft { background: #edf1f6; color: #53657b; }
+    .status-under_review { background: #fff2d9; color: #9a6400; }
+    .status-approved { background: #e3efff; color: #245b9b; }
+    .status-published { background: #e1f6ec; color: #16754b; }
+
+    .empty {
+      text-align: center;
+      color: #718096;
+      padding: 35px 10px;
+    }
+
+    .action-group { white-space: nowrap; }
+
+    .info-note {
+      background: #f0f7fa;
+      color: #49667a;
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 18px;
+    }
+
+    @media(max-width: 950px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 650px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; padding: 18px; }
+      .brand { margin-bottom: 15px; }
+      .main { padding: 18px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .user-info { text-align: left; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">Nurse<span>Roster</span></div>
+
+    <div class="nav-label">Main menu</div>
+
+    <a href="dashboard.html" class="nav-item">Dashboard</a>
+    <a href="staff.html" class="nav-item">Staff management</a>
+    <a href="departments.html" class="nav-item">Departments & wards</a>
+    <a href="shifts.html" class="nav-item">Shift management</a>
+
+    <div class="nav-label">Scheduling</div>
+    <a href="rosters.html" class="nav-item active">Duty rosters</a>
+    <a href="#" class="nav-item" style="opacity:.55">Leave management</a>
+
+    <div class="nav-label">Administration</div>
+    <a href="#" class="nav-item" style="opacity:.55">Reports</a>
+    <a href="#" class="nav-item" style="opacity:.55">Notifications</a>
+    <a href="#" class="nav-item" style="opacity:.55">Subscription & billing</a>
+
+    <div class="nav-label">Account</div>
+    <a href="#" class="nav-item" id="logoutBtn">Sign out</a>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1>Duty Rosters</h1>
+        <div class="muted">Create and manage staff scheduling periods.</div>
+      </div>
+
+      <div class="user-info">
+        <div id="facilityName">Loading facility...</div>
+        <div id="userName">Loading user...</div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-label">Total rosters</div>
+        <div class="stat-number" id="totalRosters">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Draft rosters</div>
+        <div class="stat-number" id="draftRosters">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Published rosters</div>
+        <div class="stat-number" id="publishedRosters">0</div>
+      </div>
+
+    </section>
+
+    <div class="content-grid">
+
+      <section class="panel">
+
+        <h2>Create roster period</h2>
+
+        <div class="panel-description">
+          Define the period that your facility will use for staff scheduling.
+        </div>
+
+        <div id="formMessage" class="message"></div>
+
+        <form id="rosterForm">
+
+          <div class="form-group">
+            <label for="rosterName">Roster name *</label>
+            <input
+              type="text"
+              id="rosterName"
+              placeholder="e.g. January 2027 Duty Roster"
+              maxlength="120"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="rosterType">Roster period *</label>
+            <select id="rosterType" required>
+              <option value="">Select period</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="custom">Custom period</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="startDate">Start date *</label>
+            <input type="date" id="startDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">End date *</label>
+            <input type="date" id="endDate" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="saveBtn">
+            Create roster period
+          </button>
+
+        </form>
+
+        <div class="info-note">
+          New roster periods are created as Drafts. You can review and
+          manage the roster before submitting it for approval.
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Roster periods</h2>
+
+        <div class="panel-description">
+          View all scheduling periods registered for your facility.
+        </div>
+
+        <div class="table-wrap">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Roster name</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+
+            <tbody id="rosterTableBody">
+              <tr>
+                <td colspan="5" class="empty">Loading rosters...</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  let currentUser = null;
+  let currentFacilityId = null;
+  let currentRole = null;
+  let rosters = [];
+
+  const form = document.getElementById("rosterForm");
+  const saveBtn = document.getElementById("saveBtn");
+  const formMessage = document.getElementById("formMessage");
+  const tableBody = document.getElementById("rosterTableBody");
+
+  async function initializePage() {
+    try {
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: memberships, error: membershipError } =
+        await supabaseClient
+          .from("facility_members")
+          .select("facility_id, role")
+          .eq("user_id", user.id);
+
+      if (membershipError) throw membershipError;
+
+      if (!memberships || memberships.length === 0) {
+        window.location.href = "setup-facility.html";
+        return;
+      }
+
+      currentFacilityId = memberships[0].facility_id;
+      currentRole = memberships[0].role;
+
+      const allowedRoles = [
+        "super_admin",
+        "nurse_in_charge",
+        "assistant_in_charge"
+      ];
+
+      if (!allowedRoles.includes(currentRole)) {
+        alert("You do not have permission to manage duty rosters.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const { data: facility, error: facilityError } =
+        await supabaseClient
+          .from("facilities")
+          .select("name")
+          .eq("id", currentFacilityId)
+          .single();
+
+      if (facilityError) throw facilityError;
+
+      document.getElementById("facilityName").textContent =
+        facility.name;
+
+      document.getElementById("userName").textContent =
+        user.user_metadata?.full_name || user.email;
+
+      await loadRosters();
+
+    } catch (error) {
+      console.error("Roster initialization error:", error);
+      showMessage("Unable to load rosters: " + error.message, "error");
+    }
+  }
+
+  async function loadRosters() {
+    const { data, error } = await supabaseClient
+      .from("roster_periods")
+      .select("id, name, start_date, end_date, status, created_at")
+      .eq("facility_id", currentFacilityId)
+      .order("start_date", { ascending: false });
+
+    if (error) throw error;
+
+    rosters = data || [];
+
+    renderRosters();
+    updateStatistics();
+  }
+
+  function renderRosters() {
+    tableBody.innerHTML = "";
+
+    if (rosters.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty">
+            No roster periods have been created yet.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    rosters.forEach(roster => {
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      nameCell.textContent = roster.name;
+
+      const startCell = document.createElement("td");
+      startCell.textContent = roster.start_date;
+
+      const endCell = document.createElement("td");
+      endCell.textContent = roster.end_date;
+
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+
+      statusBadge.className = "status status-" + roster.status;
+      statusBadge.textContent = roster.status.replace("_", " ");
+      statusCell.appendChild(statusBadge);
+
+      const createdCell = document.createElement("td");
+      createdCell.textContent = new Date(roster.created_at)
+        .toLocaleDateString();
+
+      row.append(
+        nameCell,
+        startCell,
+        endCell,
+        statusCell,
+        createdCell
+      );
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  function updateStatistics() {
+    document.getElementById("totalRosters").textContent =
+      rosters.length;
+
+    document.getElementById("draftRosters").textContent =
+      rosters.filter(r => r.status === "draft").length;
+
+    document.getElementById("publishedRosters").textContent =
+      rosters.filter(r => r.status === "published").length;
+  }
+
+  function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+    formMessage.style.display = "block";
+  }
+
+  function formatDateLocal(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function updateDatesFromType() {
+    const type = document.getElementById("rosterType").value;
+    const startInput = document.getElementById("startDate");
+    const endInput = document.getElementById("endDate");
+
+    const start = startInput.value
+      ? new Date(startInput.value + "T12:00:00")
+      : null;
+
+    if (!start || type === "custom" || !type) return;
+
+    const end = new Date(start);
+
+    if (type === "weekly") {
+      end.setDate(end.getDate() + 6);
+    } else if (type === "monthly") {
+      end.setMonth(end.getMonth() + 1);
+      end.setDate(0);
+    }
+
+    endInput.value = formatDateLocal(end);
+  }
+
+  document.getElementById("rosterType")
+    .addEventListener("change", updateDatesFromType);
+
+  document.getElementById("startDate")
+    .addEventListener("change", updateDatesFromType);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const name = document.getElementById("rosterName").value.trim();
+    const startDate = document.getElementById("startDate").value;
+    const endDate = document.getElementById("endDate").value;
+
+    if (!name || !startDate || !endDate) {
+      showMessage("Please complete all required fields.", "error");
+      return;
+    }
+
+    if (endDate < startDate) {
+      showMessage("End date cannot be earlier than start date.", "error");
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Creating roster...";
+
+    try {
+      const { error } = await supabaseClient
+        .from("roster_periods")
+        .insert({
+          facility_id: currentFacilityId,
+          name,
+          start_date: startDate,
+          end_date: endDate,
+          status: "draft",
+          created_by: currentUser.id
+        });
+
+      if (error) throw error;
+
+      showMessage("Roster period created successfully.", "success");
+
+      form.reset();
+
+      await loadRosters();
+
+    } catch (error) {
+      console.error("Roster creation error:", error);
+      showMessage("Unable to create roster: " + error.message, "error");
+
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Create roster period";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async event => {
+    event.preventDefault();
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  initializePage();
+</script>
+
+</body>
+</html>
