@@ -543,7 +543,7 @@
         await supabaseClient.auth.getUser();
 
       if (userError || !userData.user) {
-        window.location.href = "login.html";
+ window.location.href = "super-admin-login.html";
         return;
       }
 
