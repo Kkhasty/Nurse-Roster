@@ -318,7 +318,7 @@
 <div id="accessDenied" class="access-denied" style="display:none;">
   <h2>Access denied</h2>
   <p>Your account is not authorized to access the NurseRoster platform administration area.</p>
-  <button class="refresh-btn" onclick="window.location.href='login.html'">
+  <button class="refresh-btn" onclick="window.location.href='super-admin-login.html'">
     Return to login
   </button>
 </div>
@@ -337,6 +337,7 @@
 
       <div class="nav-label">ADMINISTRATION</div>
       <a href="#accounts" class="nav-item">Platform administrators</a>
+      <a href="#admin-management" class="nav-item">Administrator Management</a>
       <a href="#security" class="nav-item">Security &amp; Access</a>
     </nav>
 
@@ -366,7 +367,7 @@
             <h1>Platform Overview</h1>
             <div class="subtitle">Monitor and manage the NurseRoster platform.</div>
           </div>
-          <span class="badge">Platform Administrator</span>
+          <span class="badge" id="platformRoleBadge">Platform Administrator</span>
         </div>
 
         <div id="dashboardError"></div>
@@ -495,7 +496,56 @@
         </div>
       </section>
 
-        <section id="security" class="panel">
+        <section id="admin-management" class="panel">
+        <div class="panel-header">
+          <h2>Administrator Management</h2>
+          <span class="badge" id="managementRoleBadge">Platform Administrator</span>
+        </div>
+
+        <div class="message" id="managementAccessMessage">
+          Administrator access is controlled by the platform owner.
+        </div>
+
+        <div id="ownerManagementControls" style="display:none; margin-top:20px;">
+          <div class="panel" style="margin-bottom:18px;">
+            <div class="panel-header">
+              <h2>Grant Administrator Access</h2>
+            </div>
+            <p class="subtitle" style="margin-bottom:14px;">
+              Enter the UUID of an existing NurseRoster Supabase account. The account must already be registered.
+            </p>
+            <label for="grantAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">User account ID</label>
+            <input id="grantAdminUserId" type="text" placeholder="Enter Supabase user UUID" autocomplete="off"
+              style="width:100%; max-width:560px; padding:12px; border:1px solid #dce3ea; border-radius:6px; margin-bottom:12px;">
+            <div>
+              <button class="refresh-btn" id="grantAdminBtn" type="button">Grant administrator access</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+              <h2>Revoke Administrator Access</h2>
+            </div>
+            <p class="subtitle" style="margin-bottom:14px;">
+              Enter the UUID of an existing platform administrator. The original platform owner cannot be removed.
+            </p>
+            <label for="revokeAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">Administrator account ID</label>
+            <input id="revokeAdminUserId" type="text" placeholder="Enter administrator UUID" autocomplete="off"
+              style="width:100%; max-width:560px; padding:12px; border:1px solid #dce3ea; border-radius:6px; margin-bottom:12px;">
+            <div>
+              <button class="refresh-btn" id="revokeAdminBtn" type="button">Revoke administrator access</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="nonOwnerManagementNotice" class="message" style="display:none; margin-top:18px;">
+          You have platform administrator access, but only the original platform owner can grant or revoke administrator permissions.
+        </div>
+
+        <div id="managementFeedback" aria-live="polite" style="margin-top:14px;"></div>
+      </section>
+
+      <section id="security" class="panel">
         <div class="panel-header">
           <h2>Security &amp; Access</h2>
         </div>
@@ -543,41 +593,6 @@
 
         <div class="panel">
           <div class="panel-header">
-<div class="panel-header">
-  <h2>Platform Activity Logs</h2>
-  <div style="display:flex; gap:10px; flex-wrap:wrap;">
-    <button class="refresh-btn" onclick="recordTestActivity()">
-      Record Test Activity
-    </button>
-    <button class="refresh-btn" onclick="loadPlatformData()">
-      Refresh logs
-    </button>
-  </div>
-</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Administrator ID</th>
-                  <th>Action</th>
-                  <th>Record Type</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody id="platformAuditLogsTable">
-                <tr><td colspan="5">Loading platform activity logs...</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="message" style="margin-top:12px;">
-            This section displays recorded platform activity. New administrator actions will be
-            written through a protected server-side operation in a later step.
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
             <h2>Security Status</h2>
           </div>
 
@@ -613,6 +628,7 @@
   const adminApp = document.getElementById("adminApp");
 
   let currentUser = null;
+  let currentIsOwner = false;
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -658,7 +674,7 @@
       const { data: adminRecord, error: adminError } =
         await supabaseClient
           .from("platform_admins")
-          .select("user_id")
+          .select("user_id,is_owner")
           .eq("user_id", currentUser.id)
           .maybeSingle();
 
@@ -671,9 +687,20 @@
         return;
       }
 
+      currentIsOwner = adminRecord.is_owner === true;
+
       document.getElementById("userEmail").textContent = currentUser.email;
       document.getElementById("userAvatar").textContent =
         (currentUser.email || "A").charAt(0).toUpperCase();
+
+      const roleLabel = currentIsOwner ? "Platform Owner" : "Platform Administrator";
+      document.getElementById("platformRoleBadge").textContent = roleLabel;
+      document.getElementById("managementRoleBadge").textContent = roleLabel;
+      document.getElementById("managementAccessMessage").textContent = currentIsOwner
+        ? "You are the original NurseRoster platform owner. You can grant administrator access to registered accounts and revoke access from other administrators."
+        : "Administrator access is controlled by the original NurseRoster platform owner.";
+      document.getElementById("ownerManagementControls").style.display = currentIsOwner ? "block" : "none";
+      document.getElementById("nonOwnerManagementNotice").style.display = currentIsOwner ? "none" : "block";
 
       loadingScreen.style.display = "none";
       adminApp.style.display = "flex";
@@ -702,8 +729,7 @@
         nursesResult,
         subscriptionsResult,
         paymentsResult,
-        adminsResult,
-        platformAuditLogsResult
+        adminsResult
       ] = await Promise.all([
         supabaseClient.from("facilities")
           .select("id,name,facility_type,email,subscription_status,created_at")
@@ -721,13 +747,8 @@
           .limit(100),
 
         supabaseClient.from("platform_admins")
-          .select("user_id,created_at")
-          .order("created_at", { ascending: false }),
-
-        supabaseClient.from("platform_audit_logs")
-          .select("user_id,action,entity_type,entity_id,description,created_at")
+          .select("user_id,created_at,is_owner")
           .order("created_at", { ascending: false })
-          .limit(100)
       ]);
 
       const results = [
@@ -735,8 +756,7 @@
         nursesResult,
         subscriptionsResult,
         paymentsResult,
-        adminsResult,
-        platformAuditLogsResult
+        adminsResult
       ];
 
       const failed = results.find(result => result.error);
@@ -746,7 +766,6 @@
       const subscriptions = subscriptionsResult.data || [];
       const payments = paymentsResult.data || [];
       const admins = adminsResult.data || [];
-      const platformAuditLogs = platformAuditLogsResult.data || [];
       document.getElementById("securityAdminCount").textContent = admins.length;
 
 document.getElementById("securityFacilityCount").textContent = facilities.length;
@@ -818,25 +837,12 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       adminsBody.innerHTML = admins.length
         ? admins.map(item => `
             <tr>
-              <td>${escapeHTML(emailMap.get(item.user_id) || "Email unavailable")}</td>
+              <td>${escapeHTML(emailMap.get(item.user_id) || "Email unavailable")} ${item.is_owner ? '<span class="status active">Platform Owner</span>' : '<span class="status">Administrator</span>'}</td>
               <td>${escapeHTML(item.user_id)}</td>
               <td>${formatDate(item.created_at)}</td>
             </tr>
           `).join("")
         : '<tr><td colspan="3">No platform administrators found.</td></tr>';
-
-      const platformAuditLogsBody = document.getElementById("platformAuditLogsTable");
-      platformAuditLogsBody.innerHTML = platformAuditLogs.length
-        ? platformAuditLogs.map(item => `
-            <tr>
-              <td>${formatDate(item.created_at)}</td>
-              <td>${escapeHTML(item.user_id || "—")}</td>
-              <td>${escapeHTML(item.action || "—")}</td>
-              <td>${escapeHTML(item.entity_type || "—")}</td>
-              <td>${escapeHTML(item.description || "—")}</td>
-            </tr>
-          `).join("")
-        : '<tr><td colspan="5">No platform activity has been recorded yet.</td></tr>';
 
     } catch (error) {
       console.error("Platform data loading failed:", error);
@@ -849,50 +855,113 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       subscriptionsBody.innerHTML = '<tr><td colspan="6">Unable to load subscriptions.</td></tr>';
       paymentsBody.innerHTML = '<tr><td colspan="6">Unable to load payments.</td></tr>';
       adminsBody.innerHTML = '<tr><td colspan="3">Unable to load administrator accounts.</td></tr>';
-      const auditBody = document.getElementById("platformAuditLogsTable");
-      if (auditBody) {
-        auditBody.innerHTML = '<tr><td colspan="5">Unable to load platform activity logs.</td></tr>';
-      }
     }
   }
 
-  async function recordTestActivity() {
-  const button = document.querySelector(
-    'button[onclick="recordTestActivity()"]'
-  );
-
-  try {
-    button.disabled = true;
-    button.textContent = "Recording...";
-
-    const { data, error } = await supabaseClient.rpc(
-      "log_platform_activity",
-      {
-        p_action: "TEST_ACTIVITY",
-        p_entity_type: "platform",
-        p_entity_id: null,
-        p_description: "Test activity recorded from the Super Administrator dashboard."
-      }
-    );
-
-    if (error) throw error;
-
-    alert("Test activity recorded successfully.");
-
-    await loadPlatformData();
-
-  } catch (error) {
-    console.error("Activity recording failed:", error);
-    alert("Could not record activity: " + error.message);
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Record Test Activity";
+  function showManagementFeedback(message, isError = false) {
+    const feedback = document.getElementById("managementFeedback");
+    feedback.innerHTML = `<div class="${isError ? "error" : "message"}">${escapeHTML(message)}</div>`;
   }
-}
-  
+
+  function isValidUuid(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  async function grantAdministratorAccess() {
+    if (!currentIsOwner) {
+      showManagementFeedback("Only the platform owner can grant administrator access.", true);
+      return;
+    }
+
+    const input = document.getElementById("grantAdminUserId");
+    const userId = input.value.trim();
+    const button = document.getElementById("grantAdminBtn");
+
+    if (!isValidUuid(userId)) {
+      showManagementFeedback("Enter a valid Supabase user UUID.", true);
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Granting access...";
+
+    try {
+      const { error } = await supabaseClient.rpc("grant_platform_admin", { p_user_id: userId });
+      if (error) throw error;
+
+      await supabaseClient.rpc("log_platform_activity", {
+        p_action: "ADMIN_ACCESS_GRANTED",
+        p_entity_type: "platform_admin",
+        p_entity_id: userId,
+        p_description: "Platform owner granted platform administrator access."
+      });
+
+      input.value = "";
+      showManagementFeedback("Administrator access granted successfully.");
+      await loadPlatformData();
+    } catch (error) {
+      console.error("Grant administrator access failed:", error);
+      showManagementFeedback(error.message || "Could not grant administrator access.", true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Grant administrator access";
+    }
+  }
+
+  async function revokeAdministratorAccess() {
+    if (!currentIsOwner) {
+      showManagementFeedback("Only the platform owner can revoke administrator access.", true);
+      return;
+    }
+
+    const input = document.getElementById("revokeAdminUserId");
+    const userId = input.value.trim();
+    const button = document.getElementById("revokeAdminBtn");
+
+    if (!isValidUuid(userId)) {
+      showManagementFeedback("Enter a valid administrator UUID.", true);
+      return;
+    }
+
+    if (userId.toLowerCase() === String(currentUser.id).toLowerCase()) {
+      showManagementFeedback("The platform owner cannot revoke their own access.", true);
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to revoke platform administrator access from this account?")) {
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Revoking access...";
+
+    try {
+      const { error } = await supabaseClient.rpc("revoke_platform_admin", { p_user_id: userId });
+      if (error) throw error;
+
+      await supabaseClient.rpc("log_platform_activity", {
+        p_action: "ADMIN_ACCESS_REVOKED",
+        p_entity_type: "platform_admin",
+        p_entity_id: userId,
+        p_description: "Platform owner revoked platform administrator access."
+      });
+
+      input.value = "";
+      showManagementFeedback("Administrator access revoked successfully.");
+      await loadPlatformData();
+    } catch (error) {
+      console.error("Revoke administrator access failed:", error);
+      showManagementFeedback(error.message || "Could not revoke administrator access.", true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Revoke administrator access";
+    }
+  }
+
+  document.getElementById("grantAdminBtn").addEventListener("click", grantAdministratorAccess);
+  document.getElementById("revokeAdminBtn").addEventListener("click", revokeAdministratorAccess);
+
   // Keep sidebar navigation links working and highlight the selected section.
-  
   document.querySelectorAll(".sidebar .nav-item").forEach(link => {
     link.addEventListener("click", event => {
       const targetId = link.getAttribute("href");
@@ -914,7 +983,7 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
 
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
-    window.location.href = "login.html";
+    window.location.href = "super-admin-login.html";
   });
 
   verifyPlatformAdmin();
