@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Duty Rosters | NurseRoster</title>
 <link rel="stylesheet" href="style.css">
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fa;color:#263445;font-family:Arial,sans-serif}
@@ -54,13 +53,14 @@ button{font-family:inherit}
 .btn-secondary{background:#e8edf2;color:#34495e}
 .btn-danger{background:#fdecec;color:#b42318}
 .btn-block{width:100%}
+.btn-small{padding:7px 10px;font-size:11px}
 .message{padding:11px;border-radius:7px;font-size:13px;margin-bottom:16px;display:none;line-height:1.5}
 .success{background:#e5f7ef;color:#14734c}
 .error{background:#fdecec;color:#b42318}
 .warning{background:#fff5df;color:#875b08}
 .info-note{background:#f0f7fa;color:#49667a;border-radius:8px;padding:13px;font-size:12px;line-height:1.6;margin-top:18px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:580px}
+table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f3;font-size:13px}
 th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
 .status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:600}
@@ -113,7 +113,6 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
 @media(max-width:480px){.welcome-row h1{font-size:22px}.user-area{gap:8px}}
 </style>
 </head>
-
 <body>
 <div class="app-layout">
 <aside class="sidebar">
@@ -153,7 +152,7 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
   <div>
     <div class="eyebrow">SCHEDULING MANAGEMENT</div>
     <h1 id="welcomeHeading">Duty Rosters</h1>
-    <p id="facilityDetails">Create scheduling periods and assign nurses to shifts.</p>
+    <p id="facilityDetails">Create and manage ward-specific duty rosters.</p>
   </div>
   <div class="facility-badge" id="facilityBadge">Facility workspace</div>
 </section>
@@ -166,70 +165,80 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
 
 <div class="content-grid">
 <section class="panel">
-  <h2>Create roster period</h2>
-  <div class="panel-description">Define the period that your facility will use for staff scheduling.</div>
+  <h2>Create a ward roster</h2>
+  <div class="panel-description">First select the ward you want to prepare a duty roster for.</div>
   <div id="formMessage" class="message"></div>
   <form id="rosterForm">
-    <div class="form-group"><label for="rosterName">Roster name *</label><input type="text" id="rosterName" placeholder="e.g. February 2027 Duty Roster" maxlength="120" required></div>
-    <div class="form-group"><label for="rosterType">Roster period *</label><select id="rosterType" required><option value="">Select period</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="custom">Custom period</option></select></div>
+    <div class="form-group">
+      <label for="rosterWard">Select ward *</label>
+      <select id="rosterWard" required>
+        <option value="">Loading wards...</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="rosterName">Roster name *</label>
+      <input type="text" id="rosterName" placeholder="e.g. February 2027 Maternity Roster" maxlength="120" required>
+    </div>
+    <div class="form-group">
+      <label for="rosterType">Roster period *</label>
+      <select id="rosterType" required>
+        <option value="">Select period</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="custom">Custom period</option>
+      </select>
+    </div>
     <div class="form-group"><label for="startDate">Start date *</label><input type="date" id="startDate" required></div>
     <div class="form-group"><label for="endDate">End date *</label><input type="date" id="endDate" required></div>
-    <button type="submit" class="btn btn-primary btn-block" id="saveBtn">Create roster period</button>
+    <button type="submit" class="btn btn-primary btn-block" id="saveBtn">Create ward roster</button>
   </form>
-  <div class="info-note">New roster periods are created as Drafts. Review assignments before submitting a roster for approval.</div>
+  <div class="info-note">Each roster belongs to one selected ward. New rosters are created as Drafts. You can generate, review and save assignments after creating the roster.</div>
 </section>
 
 <section class="panel">
-  <h2>Roster periods</h2>
-  <div class="panel-description">View all scheduling periods registered for your facility.</div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Roster name</th><th>Start date</th><th>End date</th><th>Status</th><th>Created</th></tr></thead>
-    <tbody id="rosterTableBody"><tr><td colspan="5" class="empty">Loading rosters...</td></tr></tbody>
-  </table></div>
+  <h2>Saved rosters</h2>
+  <div class="panel-description">View rosters for all wards. You can delete a roster only while it is still a Draft.</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Roster name</th><th>Ward</th><th>Start date</th><th>End date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rosterTableBody"><tr><td colspan="6" class="empty">Loading rosters...</td></tr></tbody>
+    </table>
+  </div>
 </section>
 </div>
 
 <section class="panel">
   <h2 class="section-heading">Roster calendar</h2>
-  <div class="panel-description">Select a roster period to view and manage its monthly assignments.</div>
+  <div class="panel-description">Select a saved roster to view and manage its assignments.</div>
   <div class="selection-row">
-    <div><label for="selectedRoster">Select roster period</label><select id="selectedRoster"><option value="">Loading roster periods...</option></select></div>
-    <div><label>Selected roster status</label><div id="selectedRosterStatus">No roster selected</div></div>
+    <div><label for="selectedRoster">Select roster</label><select id="selectedRoster"><option value="">Loading roster periods...</option></select></div>
+    <div><label>Selected roster details</label><div id="selectedRosterStatus">No roster selected</div></div>
   </div>
   <div class="calendar-toolbar">
     <h2 id="calendarMonth">Select a roster</h2>
     <div class="month-controls"><button type="button" id="previousMonth">Previous</button><button type="button" id="nextMonth">Next</button></div>
   </div>
   <div id="calendarMessage" class="message"></div>
-  <div class="calendar-grid" id="calendarGrid"><div class="empty" style="grid-column:1/-1">Select a roster period to view its calendar.</div></div>
-  <div class="info-note">Select Add assignment on a calendar date to schedule a nurse. Assignments can only be changed while the roster is in Draft status.</div>
+  <div class="calendar-grid" id="calendarGrid"><div class="empty" style="grid-column:1/-1">Select a roster to view its calendar.</div></div>
+  <div class="info-note">The calendar displays assignments for the selected ward roster. You can manually add or edit assignments while the roster is a Draft.</div>
 </section>
 
-<!-- SMART AUTOMATIC SHIFT ASSIGNMENT -->
 <section class="panel" id="automaticAssignmentPanel">
   <h2 class="section-heading">Smart automatic shift assignment</h2>
-  <div class="panel-description">Generate a proposed roster using your facility's staffing requirements, nurse availability, department and ward structure, and approved leave.</div>
-
-  <div class="auto-intro">
-    The scheduler will use the staffing requirements already saved by your facility. It will not use a fixed nurse count. Existing manual assignments will be preserved. Generated assignments will not be saved until you review and approve the preview.
-  </div>
-
+  <div class="panel-description">Generate a proposed roster using the selected ward's staffing requirements, nurse availability and approved leave.</div>
+  <div class="auto-intro">The scheduler uses your facility's saved staffing requirements. It considers eligible nurses from the selected ward's department, approved leave and availability. Existing assignments are preserved. Nothing is saved until you approve the preview.</div>
   <div id="autoMessage" class="message"></div>
-
   <div class="auto-actions">
     <button type="button" class="btn btn-primary" id="generateAutoBtn">Generate roster preview</button>
     <button type="button" class="btn btn-secondary" id="clearPreviewBtn">Clear preview</button>
   </div>
-
   <div id="automaticPreview" hidden>
     <div class="preview-summary">
       <div class="preview-stat">Proposed assignments<strong id="previewAssignmentCount">0</strong></div>
       <div class="preview-stat">Unfilled staffing places<strong id="previewUnfilledCount">0</strong></div>
       <div class="preview-stat">Existing assignments preserved<strong id="previewExistingCount">0</strong></div>
     </div>
-
     <div id="previewWarning" class="message warning"></div>
-
     <h3>Assignment preview</h3>
     <div class="preview-table table-wrap">
       <table>
@@ -237,7 +246,6 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
         <tbody id="previewTableBody"></tbody>
       </table>
     </div>
-
     <h3 style="margin-top:25px">Staffing requirements not fully met</h3>
     <div class="table-wrap">
       <table>
@@ -245,8 +253,7 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
         <tbody id="unfilledTableBody"></tbody>
       </table>
     </div>
-
-    <div class="info-note">Review the proposed assignments carefully. Selecting Approve and save will insert the proposed assignments into the roster.</div>
+    <div class="info-note">Review the proposed assignments carefully. Selecting Approve and save will insert the proposed assignments into this ward roster.</div>
     <div class="auto-actions" style="margin-top:16px">
       <button type="button" class="btn btn-primary" id="approveAutoBtn">Approve and save assignments</button>
       <button type="button" class="btn btn-secondary" id="discardAutoBtn">Discard preview</button>
@@ -256,12 +263,12 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
 
 <section class="panel assignment-form-panel" id="assignmentPanel" hidden>
   <h2 id="assignmentFormTitle">Add shift assignment</h2>
-  <div class="panel-description">Choose a nurse, date, ward and shift for this roster.</div>
+  <div class="panel-description">Choose a nurse, date and shift for this ward roster.</div>
   <div id="assignmentMessage" class="message"></div>
   <form id="assignmentForm">
     <div class="form-group"><label for="assignmentDate">Duty date *</label><input type="date" id="assignmentDate" required></div>
     <div class="form-group"><label for="assignmentNurse">Nurse *</label><select id="assignmentNurse" required><option value="">Select nurse</option></select></div>
-    <div class="form-group"><label for="assignmentWard">Ward *</label><select id="assignmentWard" required><option value="">Select ward</option></select></div>
+    <div class="form-group"><label for="assignmentWard">Ward</label><input type="text" id="assignmentWardDisplay" disabled></div>
     <div class="form-group"><label for="assignmentShift">Shift *</label><select id="assignmentShift" required><option value="">Select shift</option></select></div>
     <div class="form-group"><label for="assignmentNotes">Notes (optional)</label><textarea id="assignmentNotes" rows="3" placeholder="Optional assignment notes"></textarea></div>
     <div class="form-actions">
@@ -279,24 +286,11 @@ th{color:#758395;font-size:11px;text-transform:uppercase;background:#f8fafc}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-
 <script>
-let currentUser=null;
-let currentFacilityId=null;
-let currentRole=null;
-let rosters=[];
-let nurses=[];
-let shifts=[];
-let wards=[];
-let departments=[];
-let assignments=[];
-let selectedRoster=null;
-let currentMonth=null;
-let editingAssignmentId=null;
-
-let proposedAssignments=[];
-let unfilledRequirements=[];
-let previewExistingCount=0;
+let currentUser=null,currentFacilityId=null,currentRole=null;
+let rosters=[],nurses=[],shifts=[],wards=[],departments=[],assignments=[];
+let selectedRoster=null,currentMonth=null,editingAssignmentId=null;
+let proposedAssignments=[],unfilledRequirements=[],previewExistingCount=0;
 
 const form=document.getElementById("rosterForm");
 const saveBtn=document.getElementById("saveBtn");
@@ -314,18 +308,15 @@ async function initializePage(){
     currentUser=user;
 
     const {data:memberships,error:membershipError}=await supabaseClient
-      .from("facility_members").select("facility_id, role").eq("user_id",user.id);
+      .from("facility_members").select("facility_id,role").eq("user_id",user.id);
     if(membershipError)throw membershipError;
-    if(!memberships||memberships.length===0){window.location.href="setup-facility.html";return;}
+    if(!memberships||!memberships.length){window.location.href="setup-facility.html";return;}
 
     currentFacilityId=memberships[0].facility_id;
     currentRole=memberships[0].role;
-
-    const allowedRoles=["super_admin","nurse_in_charge","assistant_in_charge"];
-    if(!allowedRoles.includes(currentRole)){
+    if(!["super_admin","nurse_in_charge","assistant_in_charge"].includes(currentRole)){
       alert("You do not have permission to manage duty rosters.");
-      window.location.href="dashboard.html";
-      return;
+      window.location.href="dashboard.html";return;
     }
 
     const {data:facility,error:facilityError}=await supabaseClient
@@ -335,13 +326,13 @@ async function initializePage(){
     const displayName=user.user_metadata?.full_name||user.email?.split("@")[0]||"Administrator";
     document.getElementById("userName").textContent=displayName;
     document.getElementById("userAvatar").textContent=displayName.charAt(0).toUpperCase();
-    document.getElementById("facilityDetails").textContent=facility.name+" | Create and manage staff schedules.";
+    document.getElementById("facilityDetails").textContent=facility.name+" | Ward-specific staff scheduling.";
     document.getElementById("facilityBadge").textContent=currentRole.replaceAll("_"," ").toUpperCase();
 
-    await loadRosters();
     await loadNurses();
     await loadShifts();
     await loadDepartmentsAndWards();
+    await loadRosters();
   }catch(error){
     console.error("Roster initialization error:",error);
     document.getElementById("statusMessage").textContent="Unable to load roster page: "+error.message;
@@ -350,7 +341,7 @@ async function initializePage(){
 
 async function loadRosters(){
   const {data,error}=await supabaseClient.from("roster_periods")
-    .select("id,name,start_date,end_date,status,created_at")
+    .select("id,name,start_date,end_date,status,created_at,ward_id")
     .eq("facility_id",currentFacilityId).order("start_date",{ascending:false});
   if(error)throw error;
   rosters=data||[];
@@ -359,31 +350,70 @@ async function loadRosters(){
   populateRosterSelector();
 }
 
+function getWardName(wardId){
+  return wards.find(w=>w.id===wardId)?.name||"Ward not found";
+}
+
 function renderRosters(){
   tableBody.innerHTML="";
   if(!rosters.length){
-    tableBody.innerHTML='<tr><td colspan="5" class="empty">No roster periods have been created yet.</td></tr>';
+    tableBody.innerHTML='<tr><td colspan="6" class="empty">No rosters have been created yet.</td></tr>';
     return;
   }
   rosters.forEach(roster=>{
     const row=document.createElement("tr");
-    const cells=[roster.name,roster.start_date,roster.end_date];
-    cells.forEach(value=>{
-      const td=document.createElement("td");
-      td.textContent=value||"";
-      row.appendChild(td);
+    [roster.name,getWardName(roster.ward_id),roster.start_date,roster.end_date].forEach(value=>{
+      const td=document.createElement("td");td.textContent=value||"";row.appendChild(td);
     });
     const statusCell=document.createElement("td");
     const badge=document.createElement("span");
     badge.className="status status-"+roster.status;
     badge.textContent=(roster.status||"").replace("_"," ");
-    statusCell.appendChild(badge);
-    row.appendChild(statusCell);
-    const created=document.createElement("td");
-    created.textContent=roster.created_at?new Date(roster.created_at).toLocaleDateString():"";
-    row.appendChild(created);
+    statusCell.appendChild(badge);row.appendChild(statusCell);
+
+    const actionCell=document.createElement("td");
+    if(roster.status==="draft"){
+      const deleteButton=document.createElement("button");
+      deleteButton.type="button";
+      deleteButton.className="btn btn-danger btn-small";
+      deleteButton.textContent="Delete";
+      deleteButton.addEventListener("click",()=>deleteDraftRoster(roster));
+      actionCell.appendChild(deleteButton);
+    }else{
+      actionCell.textContent="Protected";
+    }
+    row.appendChild(actionCell);
     tableBody.appendChild(row);
   });
+}
+
+async function deleteDraftRoster(roster){
+  if(roster.status!=="draft"){
+    alert("Only Draft rosters can be deleted.");return;
+  }
+  const confirmed=confirm(
+    "Delete the Draft roster '"+roster.name+"' for "+getWardName(roster.ward_id)+"?\n\nAll assignments belonging to this Draft roster will also be deleted. This cannot be undone."
+  );
+  if(!confirmed)return;
+
+  try{
+    const {error:assignmentError}=await supabaseClient.from("roster_assignments")
+      .delete().eq("facility_id",currentFacilityId).eq("roster_period_id",roster.id);
+    if(assignmentError)throw assignmentError;
+
+    const {error:rosterError}=await supabaseClient.from("roster_periods")
+      .delete().eq("facility_id",currentFacilityId).eq("id",roster.id).eq("status","draft");
+    if(rosterError)throw rosterError;
+
+    if(selectedRoster?.id===roster.id){
+      selectedRoster=null;assignments=[];closeAssignmentForm();clearAutomaticPreview();
+    }
+    await loadRosters();
+    alert("Draft roster deleted successfully.");
+  }catch(error){
+    console.error("Delete roster error:",error);
+    alert("Unable to delete this roster: "+error.message);
+  }
 }
 
 function updateStatistics(){
@@ -397,16 +427,13 @@ function populateRosterSelector(){
   const previousValue=selector.value;
   selector.innerHTML="";
   if(!rosters.length){
-    selector.innerHTML='<option value="">No roster periods available</option>';
-    selectedRoster=null;
-    clearAutomaticPreview();
-    renderCalendar();
-    return;
+    selector.innerHTML='<option value="">No rosters available</option>';
+    selectedRoster=null;clearAutomaticPreview();renderCalendar();return;
   }
   rosters.forEach(roster=>{
     const option=document.createElement("option");
     option.value=roster.id;
-    option.textContent=roster.name+" ("+roster.status.replace("_"," ")+")";
+    option.textContent=roster.name+" - "+getWardName(roster.ward_id)+" ("+roster.status.replace("_"," ")+")";
     selector.appendChild(option);
   });
   selector.value=rosters.some(r=>r.id===previousValue)?previousValue:rosters[0].id;
@@ -424,7 +451,7 @@ async function loadNurses(){
   nurses.forEach(n=>{
     const option=document.createElement("option");
     option.value=n.id;
-    option.textContent=n.full_name+" ("+(n.staff_id||"No staff ID")+")"+(n.department?" - "+n.department:"");
+    option.textContent=n.full_name+" ("+(n.staff_id||"No staff ID")+")";
     selector.appendChild(option);
   });
 }
@@ -454,8 +481,8 @@ async function loadDepartmentsAndWards(){
   departments=departmentResult.data||[];
   wards=wardResult.data||[];
 
-  const selector=document.getElementById("assignmentWard");
-  selector.innerHTML='<option value="">Select ward</option>';
+  const selector=document.getElementById("rosterWard");
+  selector.innerHTML='<option value="">Select a ward</option>';
   wards.forEach(w=>{
     const department=departments.find(d=>d.id===w.department_id);
     const option=document.createElement("option");
@@ -473,12 +500,10 @@ async function handleRosterSelection(){
   clearAutomaticPreview();
   if(!selectedRoster){
     document.getElementById("selectedRosterStatus").textContent="No roster selected";
-    assignments=[];
-    closeAssignmentForm();
-    renderCalendar();
-    return;
+    assignments=[];closeAssignmentForm();renderCalendar();return;
   }
-  document.getElementById("selectedRosterStatus").textContent=selectedRoster.status.replace("_"," ");
+  document.getElementById("selectedRosterStatus").textContent=
+    getWardName(selectedRoster.ward_id)+" | "+selectedRoster.status.replace("_"," ");
   const start=parseLocalDate(selectedRoster.start_date);
   currentMonth=new Date(start.getFullYear(),start.getMonth(),1);
   closeAssignmentForm();
@@ -504,19 +529,7 @@ function formatDateLocal(date){
   return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
 }
 function addDays(date,amount){
-  const result=new Date(date);
-  result.setDate(result.getDate()+amount);
-  return result;
-}
-
-function inferAssignmentWard(assignment){
-  if(assignment.ward_id)return assignment.ward_id;
-  const nurse=nurses.find(n=>n.id===assignment.nurse_id);
-  if(!nurse||!nurse.department)return null;
-  const department=departments.find(d=>d.name.trim().toLowerCase()===nurse.department.trim().toLowerCase());
-  if(!department)return null;
-  const matching=wards.filter(w=>w.department_id===department.id);
-  return matching.length===1?matching[0].id:null;
+  const result=new Date(date);result.setDate(result.getDate()+amount);return result;
 }
 
 function renderCalendar(){
@@ -525,14 +538,12 @@ function renderCalendar(){
   grid.innerHTML="";
   if(!selectedRoster||!currentMonth){
     monthTitle.textContent="Select a roster";
-    grid.innerHTML='<div class="empty" style="grid-column:1/-1">Select a roster period to view its calendar.</div>';
-    updateMonthButtons();
-    return;
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1">Select a roster to view its calendar.</div>';
+    updateMonthButtons();return;
   }
   monthTitle.textContent=currentMonth.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(day=>{
-    const h=document.createElement("div");
-    h.className="calendar-heading";h.textContent=day;grid.appendChild(h);
+    const h=document.createElement("div");h.className="calendar-heading";h.textContent=day;grid.appendChild(h);
   });
   const first=new Date(currentMonth.getFullYear(),currentMonth.getMonth(),1);
   const last=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,0);
@@ -552,12 +563,10 @@ function renderCalendar(){
     assignments.filter(a=>a.duty_date===dateString).forEach(a=>{
       const nurse=nurses.find(n=>n.id===a.nurse_id);
       const shift=shifts.find(s=>s.id===a.shift_id);
-      const ward=wards.find(w=>w.id===a.ward_id)||wards.find(w=>w.id===inferAssignmentWard(a));
       const item=document.createElement("div");item.className="assignment";
       const name=document.createElement("strong");name.textContent=nurse?nurse.full_name:"Unknown nurse";
       const shiftName=document.createElement("span");shiftName.textContent=shift?shift.name:"Unknown shift";
-      const wardName=document.createElement("div");wardName.textContent=ward?ward.name:"Ward not specified";
-      item.append(name,shiftName,wardName);
+      item.append(name,shiftName);
       if(selectedRoster.status==="draft"){
         const edit=document.createElement("button");
         edit.type="button";edit.textContent="Edit assignment";
@@ -600,15 +609,11 @@ function openAssignmentForm(date,assignment=null){
   document.getElementById("assignmentDate").value=assignment?assignment.duty_date:date;
   document.getElementById("assignmentDate").min=selectedRoster.start_date;
   document.getElementById("assignmentDate").max=selectedRoster.end_date;
+  document.getElementById("assignmentWardDisplay").value=getWardName(selectedRoster.ward_id);
   if(assignment){
     document.getElementById("assignmentNurse").value=assignment.nurse_id;
-    document.getElementById("assignmentWard").value=assignment.ward_id||inferAssignmentWard(assignment)||"";
     document.getElementById("assignmentShift").value=assignment.shift_id||"";
     document.getElementById("assignmentNotes").value=assignment.notes||"";
-  }else{
-    const chosenDate=date;
-    const existing=assignments.filter(a=>a.duty_date===chosenDate);
-    // Do not preselect a ward or nurse; the administrator chooses both.
   }
   document.getElementById("assignmentFormTitle").textContent=assignment?"Edit shift assignment":"Add shift assignment";
   assignmentSaveBtn.textContent=assignment?"Update assignment":"Save assignment";
@@ -634,8 +639,7 @@ function showAutoMessage(message,type){
 function clearAutoMessage(){document.getElementById("autoMessage").style.display="none";}
 
 function clearAutomaticPreview(){
-  proposedAssignments=[];
-  unfilledRequirements=[];
+  proposedAssignments=[];unfilledRequirements=[];
   document.getElementById("automaticPreview").hidden=true;
   document.getElementById("previewTableBody").innerHTML="";
   document.getElementById("unfilledTableBody").innerHTML="";
@@ -654,31 +658,44 @@ function formatDateFromType(){
   else if(type==="monthly"){end.setMonth(end.getMonth()+1);end.setDate(0);}
   endInput.value=formatDateLocal(end);
 }
-
 document.getElementById("rosterType").addEventListener("change",formatDateFromType);
 document.getElementById("startDate").addEventListener("change",formatDateFromType);
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
+  const wardId=document.getElementById("rosterWard").value;
   const name=document.getElementById("rosterName").value.trim();
   const startDate=document.getElementById("startDate").value;
   const endDate=document.getElementById("endDate").value;
-  if(!name||!startDate||!endDate){showMessage("Please complete all required fields.","error");return;}
-  if(endDate<startDate){showMessage("End date cannot be earlier than start date.","error");return;}
+  if(!wardId||!name||!startDate||!endDate){
+    showMessage("Please select a ward and complete all required fields.","error");return;
+  }
+  if(!wards.some(w=>w.id===wardId)){
+    showMessage("Please select a valid ward.","error");return;
+  }
+  if(endDate<startDate){
+    showMessage("End date cannot be earlier than start date.","error");return;
+  }
+
   saveBtn.disabled=true;saveBtn.textContent="Creating roster...";
   try{
     const {error}=await supabaseClient.from("roster_periods").insert({
-      facility_id:currentFacilityId,name,start_date:startDate,end_date:endDate,
-      status:"draft",created_by:currentUser.id
+      facility_id:currentFacilityId,
+      ward_id:wardId,
+      name,
+      start_date:startDate,
+      end_date:endDate,
+      status:"draft",
+      created_by:currentUser.id
     });
     if(error)throw error;
-    showMessage("Roster period created successfully.","success");
+    showMessage("Ward roster created successfully.","success");
     form.reset();
     await loadRosters();
   }catch(error){
     console.error(error);showMessage("Unable to create roster: "+error.message,"error");
   }finally{
-    saveBtn.disabled=false;saveBtn.textContent="Create roster period";
+    saveBtn.disabled=false;saveBtn.textContent="Create ward roster";
   }
 });
 
@@ -690,12 +707,12 @@ assignmentForm.addEventListener("submit",async event=>{
   }
   const dutyDate=document.getElementById("assignmentDate").value;
   const nurseId=document.getElementById("assignmentNurse").value;
-  const wardId=document.getElementById("assignmentWard").value;
+  const wardId=selectedRoster.ward_id;
   const shiftId=document.getElementById("assignmentShift").value;
   const notes=document.getElementById("assignmentNotes").value.trim();
 
   if(!dutyDate||!nurseId||!wardId||!shiftId){
-    showAssignmentMessage("Please select a date, nurse, ward and shift.","error");return;
+    showAssignmentMessage("Please select a date, nurse and shift.","error");return;
   }
   if(dutyDate<selectedRoster.start_date||dutyDate>selectedRoster.end_date){
     showAssignmentMessage("The duty date must be within the selected roster period.","error");return;
@@ -703,17 +720,23 @@ assignmentForm.addEventListener("submit",async event=>{
 
   const nurse=nurses.find(n=>n.id===nurseId);
   const ward=wards.find(w=>w.id===wardId);
-  const department=nurse?departments.find(d=>d.name.trim().toLowerCase()===(nurse.department||"").trim().toLowerCase()):null;
+  const department=nurse?departments.find(d=>
+    d.name.trim().toLowerCase()===(nurse.department||"").trim().toLowerCase()
+  ):null;
   if(!nurse||!ward||!department||ward.department_id!==department.id){
-    showAssignmentMessage("The selected ward does not belong to this nurse's department.","error");return;
+    showAssignmentMessage("The selected nurse does not belong to the department for this roster's ward.","error");return;
   }
 
   const isEditing=Boolean(editingAssignmentId);
   assignmentSaveBtn.disabled=true;assignmentSaveBtn.textContent="Saving...";
   try{
     const assignmentData={
-      facility_id:currentFacilityId,roster_period_id:selectedRoster.id,
-      nurse_id:nurseId,ward_id:wardId,shift_id:shiftId,duty_date:dutyDate,
+      facility_id:currentFacilityId,
+      roster_period_id:selectedRoster.id,
+      nurse_id:nurseId,
+      ward_id:wardId,
+      shift_id:shiftId,
+      duty_date:dutyDate,
       notes:notes||null
     };
     let result;
@@ -743,12 +766,14 @@ assignmentForm.addEventListener("submit",async event=>{
 /* SMART AUTOMATIC SCHEDULER */
 async function generateAutomaticPreview(){
   clearAutomaticPreview();
-
   if(!selectedRoster){
-    showAutoMessage("Please select a roster period first.","error");return;
+    showAutoMessage("Please select a roster first.","error");return;
   }
   if(selectedRoster.status!=="draft"){
     showAutoMessage("Automatic assignments can only be generated for a Draft roster.","error");return;
+  }
+  if(!selectedRoster.ward_id){
+    showAutoMessage("This roster has no ward selected. Create a new ward-specific roster to use automatic assignment.","error");return;
   }
   if(!nurses.length||!shifts.length||!wards.length||!departments.length){
     showAutoMessage("Your facility must have active nurses, shifts, departments and wards before generating a roster.","error");return;
@@ -760,11 +785,13 @@ async function generateAutomaticPreview(){
   try{
     const start=selectedRoster.start_date;
     const end=selectedRoster.end_date;
+    const ward=wards.find(w=>w.id===selectedRoster.ward_id);
+    if(!ward)throw new Error("The ward linked to this roster could not be found.");
 
     const [requirementResult,availabilityResult,leaveResult]=await Promise.all([
       supabaseClient.from("staffing_requirements")
         .select("id,facility_id,ward_id,shift_id,day_of_week,minimum_nurses")
-        .eq("facility_id",currentFacilityId),
+        .eq("facility_id",currentFacilityId).eq("ward_id",ward.id),
       supabaseClient.from("nurse_availability")
         .select("id,nurse_id,availability_date,availability_status")
         .eq("facility_id",currentFacilityId)
@@ -785,17 +812,15 @@ async function generateAutomaticPreview(){
     const approvedLeave=leaveResult.data||[];
 
     if(!requirements.length){
-      showAutoMessage("No staffing requirements have been saved for this facility. Please configure them on the Staffing Requirements page first.","error");
-      return;
+      showAutoMessage("No staffing requirements have been saved for this ward. Please configure them on the Staffing Requirements page first.","error");return;
     }
 
-    const nurseDepartmentMap=new Map();
-    nurses.forEach(nurse=>{
-      const department=departments.find(d=>
-        d.name.trim().toLowerCase()===(nurse.department||"").trim().toLowerCase()
-      );
-      nurseDepartmentMap.set(nurse.id,department?department.id:null);
-    });
+    const department=departments.find(d=>d.id===ward.department_id);
+    if(!department)throw new Error("The selected ward's department could not be found.");
+
+    const wardNurses=nurses.filter(n=>
+      (n.department||"").trim().toLowerCase()===department.name.trim().toLowerCase()
+    );
 
     const availabilityMap=new Map();
     availability.forEach(record=>{
@@ -809,23 +834,16 @@ async function generateAutomaticPreview(){
       leaveMap.get(record.nurse_id).push(record);
     });
 
-    // Existing assignments are kept and counted before new assignments are proposed.
     const workingAssignments=assignments.map(a=>({...a}));
     previewExistingCount=workingAssignments.length;
-
-    const usedNurseDates=new Set(
-      workingAssignments.map(a=>a.nurse_id+"|"+a.duty_date)
-    );
-
+    const usedNurseDates=new Set(workingAssignments.map(a=>a.nurse_id+"|"+a.duty_date));
     const totalWorkload=new Map();
     const shiftWorkload=new Map();
-    const dateWorkload=new Map();
 
     workingAssignments.forEach(a=>{
       totalWorkload.set(a.nurse_id,(totalWorkload.get(a.nurse_id)||0)+1);
       const key=a.nurse_id+"|"+a.shift_id;
       shiftWorkload.set(key,(shiftWorkload.get(key)||0)+1);
-      dateWorkload.set(a.nurse_id+"|"+a.duty_date,true);
     });
 
     const proposals=[];
@@ -835,92 +853,86 @@ async function generateAutomaticPreview(){
       days.push(new Date(date));
     }
 
+    const shiftIds=[...new Set(requirements.map(r=>r.shift_id))];
+
     for(const date of days){
       const dateString=formatDateLocal(date);
       const dayOfWeek=date.getDay();
 
-      // Process each ward and shift for which a staffing rule applies.
-      for(const ward of wards){
-        const wardRules=requirements.filter(r=>r.ward_id===ward.id);
-        const shiftIds=[...new Set(wardRules.map(r=>r.shift_id))];
+      for(const shiftId of shiftIds){
+        const exactRule=requirements.find(r=>
+          r.shift_id===shiftId &&
+          r.day_of_week!==null &&
+          r.day_of_week!==undefined &&
+          Number(r.day_of_week)===dayOfWeek
+        );
+        const generalRule=requirements.find(r=>
+          r.shift_id===shiftId &&
+          (r.day_of_week===null||r.day_of_week===undefined)
+        );
+        const rule=exactRule||generalRule;
+        if(!rule)continue;
 
-        for(const shiftId of shiftIds){
-          const exactRule=wardRules.find(r=>r.shift_id===shiftId&&Number(r.day_of_week)===dayOfWeek);
-          const generalRule=wardRules.find(r=>r.shift_id===shiftId&&(r.day_of_week===null||r.day_of_week===undefined));
-          const rule=exactRule||generalRule;
-          if(!rule)continue;
+        const required=Math.max(0,Number(rule.minimum_nurses)||0);
+        if(required===0)continue;
 
-          const required=Math.max(0,Number(rule.minimum_nurses)||0);
-          if(required===0)continue;
+        const alreadyAssigned=workingAssignments.filter(a=>
+          a.duty_date===dateString&&a.shift_id===shiftId&&
+          (a.ward_id===ward.id||!a.ward_id)
+        ).length;
 
-          const alreadyAssigned=workingAssignments.filter(a=>
-            a.duty_date===dateString&&a.shift_id===shiftId&&
-            (a.ward_id===ward.id||(!a.ward_id&&inferAssignmentWard(a)===ward.id))
-          ).length;
+        let deficit=Math.max(0,required-alreadyAssigned);
+        if(deficit===0)continue;
 
-          let deficit=Math.max(0,required-alreadyAssigned);
-          if(deficit===0)continue;
+        const eligible=wardNurses.filter(nurse=>{
+          if(usedNurseDates.has(nurse.id+"|"+dateString))return false;
+          const leaveRecords=leaveMap.get(nurse.id)||[];
+          if(leaveRecords.some(l=>l.start_date<=dateString&&l.end_date>=dateString))return false;
+          const status=availabilityMap.get(nurse.id+"|"+dateString);
+          if(status&&status!=="available"&&status!=="preferred")return false;
+          return true;
+        });
 
-          const eligible=nurses.filter(nurse=>{
-            if(nurseDepartmentMap.get(nurse.id)!==ward.department_id)return false;
-            if(usedNurseDates.has(nurse.id+"|"+dateString))return false;
+        eligible.sort((a,b)=>{
+          const aTotal=totalWorkload.get(a.id)||0;
+          const bTotal=totalWorkload.get(b.id)||0;
+          if(aTotal!==bTotal)return aTotal-bTotal;
+          const aShift=shiftWorkload.get(a.id+"|"+shiftId)||0;
+          const bShift=shiftWorkload.get(b.id+"|"+shiftId)||0;
+          if(aShift!==bShift)return aShift-bShift;
+          const aPreferred=availabilityMap.get(a.id+"|"+dateString)==="preferred"?0:1;
+          const bPreferred=availabilityMap.get(b.id+"|"+dateString)==="preferred"?0:1;
+          if(aPreferred!==bPreferred)return aPreferred-bPreferred;
+          return (a.full_name||"").localeCompare(b.full_name||"");
+        });
 
-            const leaveRecords=leaveMap.get(nurse.id)||[];
-            if(leaveRecords.some(l=>l.start_date<=dateString&&l.end_date>=dateString))return false;
+        const selected=eligible.slice(0,deficit);
+        selected.forEach(nurse=>{
+          const proposal={
+            facility_id:currentFacilityId,
+            roster_period_id:selectedRoster.id,
+            nurse_id:nurse.id,
+            ward_id:ward.id,
+            shift_id:shiftId,
+            duty_date:dateString,
+            notes:"Automatically generated roster assignment"
+          };
+          proposals.push(proposal);
+          workingAssignments.push(proposal);
+          usedNurseDates.add(nurse.id+"|"+dateString);
+          totalWorkload.set(nurse.id,(totalWorkload.get(nurse.id)||0)+1);
+          const key=nurse.id+"|"+shiftId;
+          shiftWorkload.set(key,(shiftWorkload.get(key)||0)+1);
+          deficit--;
+        });
 
-            const status=availabilityMap.get(nurse.id+"|"+dateString);
-            if(status&&status!=="available"&&status!=="preferred")return false;
-
-            return true;
+        if(deficit>0){
+          unfilled.push({
+            date:dateString,ward_id:ward.id,ward_name:ward.name,
+            shift_id:shiftId,
+            shift_name:shifts.find(s=>s.id===shiftId)?.name||"Unknown shift",
+            required,assigned:required-deficit,unfilled:deficit
           });
-
-          // Fairness: choose nurses with the fewest roster duties first.
-          // A preferred availability record receives a small priority.
-          eligible.sort((a,b)=>{
-            const aTotal=totalWorkload.get(a.id)||0;
-            const bTotal=totalWorkload.get(b.id)||0;
-            if(aTotal!==bTotal)return aTotal-bTotal;
-
-            const aShift=shiftWorkload.get(a.id+"|"+shiftId)||0;
-            const bShift=shiftWorkload.get(b.id+"|"+shiftId)||0;
-            if(aShift!==bShift)return aShift-bShift;
-
-            const aPreferred=availabilityMap.get(a.id+"|"+dateString)==="preferred"?0:1;
-            const bPreferred=availabilityMap.get(b.id+"|"+dateString)==="preferred"?0:1;
-            if(aPreferred!==bPreferred)return aPreferred-bPreferred;
-
-            return (a.full_name||"").localeCompare(b.full_name||"");
-          });
-
-          const selected=eligible.slice(0,deficit);
-
-          selected.forEach(nurse=>{
-            const proposal={
-              facility_id:currentFacilityId,
-              roster_period_id:selectedRoster.id,
-              nurse_id:nurse.id,
-              ward_id:ward.id,
-              shift_id:shiftId,
-              duty_date:dateString,
-              notes:"Automatically generated roster assignment"
-            };
-            proposals.push(proposal);
-            workingAssignments.push(proposal);
-            usedNurseDates.add(nurse.id+"|"+dateString);
-            totalWorkload.set(nurse.id,(totalWorkload.get(nurse.id)||0)+1);
-            const key=nurse.id+"|"+shiftId;
-            shiftWorkload.set(key,(shiftWorkload.get(key)||0)+1);
-            deficit--;
-          });
-
-          if(deficit>0){
-            unfilled.push({
-              date:dateString,ward_id:ward.id,ward_name:ward.name,
-              shift_id:shiftId,
-              shift_name:shifts.find(s=>s.id===shiftId)?.name||"Unknown shift",
-              required,assigned:required-deficit,unfilled:deficit
-            });
-          }
         }
       }
     }
@@ -930,11 +942,11 @@ async function generateAutomaticPreview(){
     renderAutomaticPreview();
 
     if(!proposals.length&&unfilled.length){
-      showAutoMessage("The scheduler could not find eligible nurses for the remaining staffing requirements. Check nurse departments, availability, leave and existing assignments.","warning");
+      showAutoMessage("The scheduler could not find enough eligible nurses. Check department membership, availability, approved leave and existing assignments.","warning");
     }else if(!proposals.length){
-      showAutoMessage("No additional assignments are needed. Existing assignments already meet the configured requirements, or no applicable requirements were found for this period.","success");
+      showAutoMessage("No additional assignments are needed. Existing assignments already meet the applicable requirements.","success");
     }else{
-      showAutoMessage("Preview generated. Nothing has been saved yet. Review the proposed assignments below.","success");
+      showAutoMessage("Preview generated for "+ward.name+". Nothing has been saved yet. Review the assignments below.","success");
     }
   }catch(error){
     console.error("Automatic roster generation error:",error);
@@ -948,8 +960,7 @@ function renderAutomaticPreview(){
   const preview=document.getElementById("automaticPreview");
   const body=document.getElementById("previewTableBody");
   const unfilledBody=document.getElementById("unfilledTableBody");
-  body.innerHTML="";
-  unfilledBody.innerHTML="";
+  body.innerHTML="";unfilledBody.innerHTML="";
 
   document.getElementById("previewAssignmentCount").textContent=proposedAssignments.length;
   document.getElementById("previewUnfilledCount").textContent=unfilledRequirements.reduce((sum,r)=>sum+r.unfilled,0);
@@ -964,8 +975,7 @@ function renderAutomaticPreview(){
       const shift=shifts.find(s=>s.id===a.shift_id);
       const row=document.createElement("tr");
       [a.duty_date,ward?.name||"Unknown ward",shift?.name||"Unknown shift",nurse?.full_name||"Unknown nurse","Proposed"].forEach((value,index)=>{
-        const cell=document.createElement("td");
-        cell.textContent=value;
+        const cell=document.createElement("td");cell.textContent=value;
         if(index===4)cell.className="preview-filled";
         row.appendChild(cell);
       });
@@ -979,8 +989,7 @@ function renderAutomaticPreview(){
     unfilledRequirements.forEach(r=>{
       const row=document.createElement("tr");
       [r.date,r.ward_name,r.shift_name,r.required,r.assigned,r.unfilled].forEach((value,index)=>{
-        const cell=document.createElement("td");
-        cell.textContent=value;
+        const cell=document.createElement("td");cell.textContent=value;
         if(index===5)cell.className="preview-unfilled";
         row.appendChild(cell);
       });
@@ -990,12 +999,11 @@ function renderAutomaticPreview(){
 
   const warning=document.getElementById("previewWarning");
   if(unfilledRequirements.length){
-    warning.textContent="Warning: "+unfilledRequirements.reduce((sum,r)=>sum+r.unfilled,0)+" staffing place(s) could not be filled. You can review the proposed assignments, but the roster will still have these shortages.";
+    warning.textContent="Warning: "+unfilledRequirements.reduce((sum,r)=>sum+r.unfilled,0)+" staffing place(s) could not be filled. The roster will still have these shortages.";
     warning.style.display="block";
   }else{
     warning.style.display="none";
   }
-
   preview.hidden=false;
   document.getElementById("approveAutoBtn").disabled=proposedAssignments.length===0;
 }
@@ -1009,22 +1017,19 @@ async function saveAutomaticAssignments(){
   }
 
   const button=document.getElementById("approveAutoBtn");
-  if(!confirm("Approve and save "+proposedAssignments.length+" proposed assignments to this roster?"))return;
+  if(!confirm("Approve and save "+proposedAssignments.length+" proposed assignments to this ward roster?"))return;
 
   button.disabled=true;button.textContent="Saving assignments...";
   try{
     const {error}=await supabaseClient.from("roster_assignments").insert(proposedAssignments);
     if(error)throw error;
-
-    await loadAssignments();
-    renderCalendar();
-    clearAutomaticPreview();
+    await loadAssignments();renderCalendar();clearAutomaticPreview();
     showAutoMessage("The automatic assignments were saved successfully. Your calendar has been updated.","success");
   }catch(error){
     console.error("Automatic assignment save error:",error);
     let message=error.message;
     if(error.code==="23505"){
-      message="A nurse already has an assignment on one of the proposed dates. The preview may have become outdated. Please generate a fresh preview and try again.";
+      message="A nurse already has an assignment on one of the proposed dates. The preview may be outdated. Generate a fresh preview and try again.";
     }
     showAutoMessage("Unable to save the proposed assignments: "+message,"error");
   }finally{
