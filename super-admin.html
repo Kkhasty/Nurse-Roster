@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Super Administrator | NurseRoster</title>
+  <title>Platform Control Center | NurseRoster</title>
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -60,9 +60,7 @@
       color: white;
     }
 
-    .nav-item.active {
-      border-left: 3px solid #39c6b0;
-    }
+    .nav-item.active { border-left: 3px solid #39c6b0; }
 
     .sidebar-bottom {
       margin-top: 45px;
@@ -133,15 +131,80 @@
     }
 
     h1 { margin: 0 0 8px; font-size: 27px; }
+
     .subtitle { color: #718096; font-size: 14px; }
 
-    .badge {
-      background: #e0f4f0;
-      color: #087f70;
-      padding: 7px 12px;
+    .role-badge {
+      display: inline-block;
+      padding: 8px 13px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .role-owner {
+      background: #eee8ff;
+      color: #6941c6;
+      border: 1px solid #d9cafa;
+    }
+
+    .role-platform-admin {
+      background: #e0efff;
+      color: #1759a6;
+      border: 1px solid #b9d8fa;
+    }
+
+    .role-facility-admin {
+      background: #fff1d6;
+      color: #936000;
+      border: 1px solid #f3d79b;
+    }
+
+    .role-staff {
+      background: #e9eef3;
+      color: #526174;
+      border: 1px solid #d6dee7;
+    }
+
+    .role-overview {
+      background: white;
+      border: 1px solid #e5eaf0;
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 25px;
+    }
+
+    .role-overview h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .role-overview p {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .role-guide {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-top: 20px;
+    }
+
+    .role-guide-item {
+      border: 1px solid #e8edf2;
+      border-radius: 8px;
+      padding: 15px;
+      background: #fbfcfe;
+    }
+
+    .role-guide-item p {
+      font-size: 12px;
+      margin-top: 10px;
+      line-height: 1.6;
     }
 
     .stats-grid {
@@ -187,10 +250,7 @@
       margin-bottom: 20px;
     }
 
-    .panel-header h2 {
-      font-size: 17px;
-      margin: 0;
-    }
+    .panel-header h2 { font-size: 17px; margin: 0; }
 
     .table-wrap { overflow-x: auto; }
 
@@ -246,6 +306,7 @@
       background: #f8fafc;
       color: #64748b;
       font-size: 13px;
+      line-height: 1.7;
     }
 
     .loading {
@@ -274,6 +335,11 @@
 
     .refresh-btn:hover { background: #24445f; }
 
+    .refresh-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
     .access-denied {
       max-width: 600px;
       margin: 100px auto;
@@ -285,6 +351,10 @@
     }
 
     .access-denied h2 { color: #b42318; }
+
+    @media (max-width: 1100px) {
+      .role-guide { grid-template-columns: repeat(2, 1fr); }
+    }
 
     @media (max-width: 950px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -302,7 +372,7 @@
     }
 
     @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: 1fr; }
+      .stats-grid, .role-guide { grid-template-columns: 1fr; }
       h1 { font-size: 23px; }
     }
   </style>
@@ -311,13 +381,13 @@
 <body>
 
 <div id="loadingScreen" class="loading">
-  <h2>Verifying administrator access...</h2>
+  <h2>Verifying platform access...</h2>
   <p>Please wait.</p>
 </div>
 
 <div id="accessDenied" class="access-denied" style="display:none;">
   <h2>Access denied</h2>
-  <p>Your account is not authorized to access the NurseRoster platform administration area.</p>
+  <p>Your account is not authorized to access the NurseRoster Platform Control Center.</p>
   <button class="refresh-btn" onclick="window.location.href='super-admin-login.html'">
     Return to login
   </button>
@@ -329,28 +399,29 @@
     <div class="brand">Nurse<span>Roster</span></div>
 
     <nav>
-      <div class="nav-label">PLATFORM</div>
+      <div class="nav-label">PLATFORM MONITORING</div>
       <a href="#overview" class="nav-item active">Platform overview</a>
-      <a href="#facilities" class="nav-item">Healthcare facilities</a>
+      <a href="#facilities" class="nav-item">All healthcare facilities</a>
       <a href="#subscriptions" class="nav-item">Subscriptions</a>
       <a href="#payments" class="nav-item">Payments</a>
 
-      <div class="nav-label">ADMINISTRATION</div>
-      <a href="#accounts" class="nav-item">Platform administrators</a>
-      <a href="#admin-management" class="nav-item">Administrator Management</a>
-      <a href="#security" class="nav-item">Security &amp; Access</a>
+      <div class="nav-label">PLATFORM ACCESS</div>
+      <a href="#accounts" class="nav-item">Platform access accounts</a>
+      <a href="#admin-management" class="nav-item" id="managementNavLink">Owner access controls</a>
+      <a href="#security" class="nav-item">Security &amp; permissions</a>
     </nav>
 
     <div class="sidebar-bottom">
-      NurseRoster Platform Administration<br>
-      Secure administrator access
+      NurseRoster<br>
+      Platform Control Center<br>
+      Restricted platform access
     </div>
   </aside>
 
   <main class="main-area">
 
     <header class="topbar">
-      <div class="topbar-title">Platform Administration</div>
+      <div class="topbar-title">NurseRoster | Platform Control Center</div>
 
       <div class="user-area">
         <div class="avatar" id="userAvatar">A</div>
@@ -362,17 +433,63 @@
     <div class="content">
 
       <section id="overview">
+
         <div class="page-heading">
           <div>
-            <h1>Platform Overview</h1>
-            <div class="subtitle">Monitor and manage the NurseRoster platform.</div>
+            <h1>Platform Control Center</h1>
+            <div class="subtitle">
+              Central monitoring of all registered NurseRoster healthcare facilities.
+            </div>
           </div>
-          <span class="badge" id="platformRoleBadge">Platform Administrator</span>
+
+          <span class="role-badge role-platform-admin" id="platformRoleBadge">
+            Platform Administrator
+          </span>
+        </div>
+
+        <div class="role-overview">
+          <h2 id="roleWelcomeTitle">Your platform access</h2>
+          <p id="roleWelcomeDescription">
+            Your role and permissions are displayed here.
+          </p>
+
+          <div class="role-guide">
+
+            <div class="role-guide-item">
+              <span class="role-badge role-owner">Platform Owner</span>
+              <p>
+                Original platform authority. Can grant and revoke platform administrator access.
+              </p>
+            </div>
+
+            <div class="role-guide-item">
+              <span class="role-badge role-platform-admin">Platform Administrator</span>
+              <p>
+                Authorized to monitor platform-wide information. Cannot grant or revoke platform access.
+              </p>
+            </div>
+
+            <div class="role-guide-item">
+              <span class="role-badge role-facility-admin">Facility Administrator</span>
+              <p>
+                Manages an assigned healthcare facility only. Does not automatically have platform access.
+              </p>
+            </div>
+
+            <div class="role-guide-item">
+              <span class="role-badge role-staff">Nurse / Staff</span>
+              <p>
+                Uses facility services, personal schedules and assigned duties.
+              </p>
+            </div>
+
+          </div>
         </div>
 
         <div id="dashboardError"></div>
 
         <div class="stats-grid">
+
           <div class="stat-card">
             <div class="stat-label">Total Facilities</div>
             <div class="stat-value" id="totalFacilities">—</div>
@@ -396,12 +513,13 @@
             <div class="stat-value" id="totalPayments">—</div>
             <div class="stat-note">Successful payment records</div>
           </div>
+
         </div>
       </section>
 
       <section id="facilities" class="panel">
         <div class="panel-header">
-          <h2>Healthcare Facilities</h2>
+          <h2>All Healthcare Facilities</h2>
           <button class="refresh-btn" onclick="loadPlatformData()">Refresh data</button>
         </div>
 
@@ -473,73 +591,99 @@
 
       <section id="accounts" class="panel">
         <div class="panel-header">
-          <h2>Platform Administrators</h2>
+          <h2>Platform Access Accounts</h2>
         </div>
 
         <div class="message">
-          This section displays platform administrator accounts. Access permissions are managed separately from facility administrator roles.
+          This list contains accounts authorized to enter the NurseRoster Platform Control Center.
+          These are separate from Facility Administrators and ordinary Nurse/Staff accounts.
         </div>
 
         <div class="table-wrap" style="margin-top:18px;">
           <table>
             <thead>
               <tr>
-                <th>Administrator Email</th>
+                <th>Account Email</th>
+                <th>Platform Role</th>
                 <th>Account ID</th>
                 <th>Access Granted</th>
               </tr>
             </thead>
             <tbody id="adminsTable">
-              <tr><td colspan="3">Loading administrator accounts...</td></tr>
+              <tr><td colspan="4">Loading platform access accounts...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-        <section id="admin-management" class="panel">
+      <section id="admin-management" class="panel">
         <div class="panel-header">
-          <h2>Administrator Management</h2>
-          <span class="badge" id="managementRoleBadge">Platform Administrator</span>
+          <h2>Platform Owner Controls</h2>
+          <span class="role-badge role-owner" id="managementRoleBadge">
+            Platform Owner
+          </span>
         </div>
 
         <div class="message" id="managementAccessMessage">
-          Administrator access is controlled by the platform owner.
+          Platform administrator access is controlled by the original platform owner.
         </div>
 
         <div id="ownerManagementControls" style="display:none; margin-top:20px;">
+
           <div class="panel" style="margin-bottom:18px;">
             <div class="panel-header">
-              <h2>Grant Administrator Access</h2>
+              <h2>Grant Platform Administrator Access</h2>
             </div>
+
             <p class="subtitle" style="margin-bottom:14px;">
-              Enter the UUID of an existing NurseRoster Supabase account. The account must already be registered.
+              Enter the UUID of an existing registered NurseRoster account.
             </p>
-            <label for="grantAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">User account ID</label>
-            <input id="grantAdminUserId" type="text" placeholder="Enter Supabase user UUID" autocomplete="off"
+
+            <label for="grantAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">
+              User account ID
+            </label>
+
+            <input id="grantAdminUserId" type="text"
+              placeholder="Enter Supabase user UUID"
+              autocomplete="off"
               style="width:100%; max-width:560px; padding:12px; border:1px solid #dce3ea; border-radius:6px; margin-bottom:12px;">
+
             <div>
-              <button class="refresh-btn" id="grantAdminBtn" type="button">Grant administrator access</button>
+              <button class="refresh-btn" id="grantAdminBtn" type="button">
+                Grant platform access
+              </button>
             </div>
           </div>
 
           <div class="panel" style="margin-bottom:0;">
             <div class="panel-header">
-              <h2>Revoke Administrator Access</h2>
+              <h2>Revoke Platform Administrator Access</h2>
             </div>
+
             <p class="subtitle" style="margin-bottom:14px;">
               Enter the UUID of an existing platform administrator. The original platform owner cannot be removed.
             </p>
-            <label for="revokeAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">Administrator account ID</label>
-            <input id="revokeAdminUserId" type="text" placeholder="Enter administrator UUID" autocomplete="off"
+
+            <label for="revokeAdminUserId" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">
+              Administrator account ID
+            </label>
+
+            <input id="revokeAdminUserId" type="text"
+              placeholder="Enter administrator UUID"
+              autocomplete="off"
               style="width:100%; max-width:560px; padding:12px; border:1px solid #dce3ea; border-radius:6px; margin-bottom:12px;">
+
             <div>
-              <button class="refresh-btn" id="revokeAdminBtn" type="button">Revoke administrator access</button>
+              <button class="refresh-btn" id="revokeAdminBtn" type="button">
+                Revoke platform access
+              </button>
             </div>
           </div>
+
         </div>
 
         <div id="nonOwnerManagementNotice" class="message" style="display:none; margin-top:18px;">
-          You have platform administrator access, but only the original platform owner can grant or revoke administrator permissions.
+          You are a Platform Administrator. You can monitor platform information, but only the original Platform Owner can grant or revoke platform administrator access.
         </div>
 
         <div id="managementFeedback" aria-live="polite" style="margin-top:14px;"></div>
@@ -547,18 +691,20 @@
 
       <section id="security" class="panel">
         <div class="panel-header">
-          <h2>Security &amp; Access</h2>
+          <h2>Security &amp; Permissions</h2>
         </div>
 
         <div class="message">
-          Monitor platform security, administrator authorization and facility access.
+          Platform-level authorization is separate from facility-level permissions.
+          Being a Facility Administrator does not automatically provide platform access.
         </div>
 
         <div class="stats-grid" style="margin-top:20px;">
+
           <div class="stat-card">
-            <div class="stat-label">Platform Administrators</div>
+            <div class="stat-label">Platform Access Accounts</div>
             <div class="stat-value" id="securityAdminCount">—</div>
-            <div class="stat-note">Authorized platform accounts</div>
+            <div class="stat-note">Authorized platform accounts visible to your role</div>
           </div>
 
           <div class="stat-card">
@@ -578,16 +724,18 @@
             <div class="stat-value" style="font-size:20px;">Protected</div>
             <div class="stat-note">Unauthorized accounts are denied access</div>
           </div>
+
         </div>
 
         <div class="panel" style="margin-top:20px;">
           <div class="panel-header">
-            <h2>Administrator Access Control</h2>
+            <h2>Platform Access Rules</h2>
           </div>
 
           <div class="message">
             Only accounts registered in the platform_admins database table
-            can access the Super Administrator dashboard.
+            can access this Platform Control Center. Facility Administrator
+            accounts and Nurse/Staff accounts do not automatically receive this access.
           </div>
         </div>
 
@@ -614,7 +762,7 @@
           </table>
         </div>
       </section>
-      
+
     </div>
   </main>
 </div>
@@ -648,9 +796,16 @@
 
   function statusClass(status) {
     const value = String(status || "").toLowerCase();
+
     if (value === "active" || value === "successful") return "active";
     if (value === "trial") return "trial";
-    if (value === "expired" || value === "cancelled" || value === "failed") return "expired";
+
+    if (
+      value === "expired" ||
+      value === "cancelled" ||
+      value === "failed"
+    ) return "expired";
+
     return "";
   }
 
@@ -659,13 +814,56 @@
       `<div class="error">${escapeHTML(message)}</div>`;
   }
 
+  function applyPlatformRole(isOwner) {
+    const roleLabel = isOwner
+      ? "Platform Owner"
+      : "Platform Administrator";
+
+    const badgeClass = isOwner
+      ? "role-owner"
+      : "role-platform-admin";
+
+    const badge = document.getElementById("platformRoleBadge");
+    const managementBadge = document.getElementById("managementRoleBadge");
+
+    badge.textContent = roleLabel;
+    badge.className = `role-badge ${badgeClass}`;
+
+    managementBadge.textContent = roleLabel;
+    managementBadge.className = `role-badge ${badgeClass}`;
+
+    document.getElementById("roleWelcomeTitle").textContent =
+      isOwner
+        ? "Welcome, Platform Owner"
+        : "Welcome, Platform Administrator";
+
+    document.getElementById("roleWelcomeDescription").textContent =
+      isOwner
+        ? "You are the original NurseRoster platform owner. You have platform-wide monitoring access and exclusive authority to grant or revoke platform administrator permissions."
+        : "You have authorized platform-wide monitoring access. You can view platform information, but only the original Platform Owner can grant or revoke platform administrator permissions.";
+
+    document.getElementById("managementAccessMessage").textContent =
+      isOwner
+        ? "You are the original NurseRoster Platform Owner. You have exclusive authority to grant and revoke Platform Administrator access."
+        : "This section is reserved for the original Platform Owner. Your Platform Administrator role allows platform monitoring but does not include permission to change administrator access.";
+
+    document.getElementById("ownerManagementControls").style.display =
+      isOwner ? "block" : "none";
+
+    document.getElementById("nonOwnerManagementNotice").style.display =
+      isOwner ? "none" : "block";
+
+    document.getElementById("managementNavLink").textContent =
+      isOwner ? "Owner access controls" : "Owner-only controls";
+  }
+
   async function verifyPlatformAdmin() {
     try {
       const { data: userData, error: userError } =
         await supabaseClient.auth.getUser();
 
       if (userError || !userData.user) {
- window.location.href = "super-admin-login.html";
+        window.location.href = "super-admin-login.html";
         return;
       }
 
@@ -689,30 +887,26 @@
 
       currentIsOwner = adminRecord.is_owner === true;
 
-      document.getElementById("userEmail").textContent = currentUser.email;
+      document.getElementById("userEmail").textContent =
+        currentUser.email || "Platform account";
+
       document.getElementById("userAvatar").textContent =
         (currentUser.email || "A").charAt(0).toUpperCase();
 
-      const roleLabel = currentIsOwner ? "Platform Owner" : "Platform Administrator";
-      document.getElementById("platformRoleBadge").textContent = roleLabel;
-      document.getElementById("managementRoleBadge").textContent = roleLabel;
-      document.getElementById("managementAccessMessage").textContent = currentIsOwner
-        ? "You are the original NurseRoster platform owner. You can grant administrator access to registered accounts and revoke access from other administrators."
-        : "Administrator access is controlled by the original NurseRoster platform owner.";
-      document.getElementById("ownerManagementControls").style.display = currentIsOwner ? "block" : "none";
-      document.getElementById("nonOwnerManagementNotice").style.display = currentIsOwner ? "none" : "block";
+      applyPlatformRole(currentIsOwner);
 
       loadingScreen.style.display = "none";
       adminApp.style.display = "flex";
 
       await loadPlatformData();
 
-  } catch (error) {
-  console.error("Platform administrator verification failed:", error);
-  loadingScreen.style.display = "none";
-  adminApp.style.display = "none";
-  accessDenied.style.display = "block";
-}
+    } catch (error) {
+      console.error("Platform administrator verification failed:", error);
+
+      loadingScreen.style.display = "none";
+      adminApp.style.display = "none";
+      accessDenied.style.display = "block";
+    }
   }
 
   async function loadPlatformData() {
@@ -731,6 +925,7 @@
         paymentsResult,
         adminsResult
       ] = await Promise.all([
+
         supabaseClient.from("facilities")
           .select("id,name,facility_type,email,subscription_status,created_at")
           .order("created_at", { ascending: false }),
@@ -766,11 +961,16 @@
       const subscriptions = subscriptionsResult.data || [];
       const payments = paymentsResult.data || [];
       const admins = adminsResult.data || [];
-      document.getElementById("securityAdminCount").textContent = admins.length;
 
-document.getElementById("securityFacilityCount").textContent = facilities.length;
+      document.getElementById("securityAdminCount").textContent =
+        admins.length;
 
-      document.getElementById("totalFacilities").textContent = facilities.length;
+      document.getElementById("securityFacilityCount").textContent =
+        facilities.length;
+
+      document.getElementById("totalFacilities").textContent =
+        facilities.length;
+
       document.getElementById("totalNurses").textContent =
         nursesResult.count ?? "—";
 
@@ -790,7 +990,11 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
               <td>${escapeHTML(item.name)}</td>
               <td>${escapeHTML(item.facility_type || "—")}</td>
               <td>${escapeHTML(item.email || "—")}</td>
-              <td><span class="status ${statusClass(item.subscription_status)}">${escapeHTML(item.subscription_status || "Unknown")}</span></td>
+              <td>
+                <span class="status ${statusClass(item.subscription_status)}">
+                  ${escapeHTML(item.subscription_status || "Unknown")}
+                </span>
+              </td>
               <td>${formatDate(item.created_at)}</td>
             </tr>
           `).join("")
@@ -803,7 +1007,11 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
               <td>${escapeHTML(item.plan_name || "—")}</td>
               <td>${escapeHTML(item.billing_cycle || "—")}</td>
               <td>${escapeHTML(item.currency || "GHS")} ${Number(item.amount || 0).toFixed(2)}</td>
-              <td><span class="status ${statusClass(item.status)}">${escapeHTML(item.status || "Unknown")}</span></td>
+              <td>
+                <span class="status ${statusClass(item.status)}">
+                  ${escapeHTML(item.status || "Unknown")}
+                </span>
+              </td>
               <td>${formatDate(item.renewal_date)}</td>
             </tr>
           `).join("")
@@ -812,11 +1020,15 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       paymentsBody.innerHTML = payments.length
         ? payments.map(item => `
             <tr>
-              <td>${escapeHTML(item.payment_reference)}</td>
+              <td>${escapeHTML(item.payment_reference || "—")}</td>
               <td>${escapeHTML(facilityMap.get(item.facility_id) || item.facility_id)}</td>
               <td>${Number(item.amount || 0).toFixed(2)}</td>
               <td>${escapeHTML(item.currency || "GHS")}</td>
-              <td><span class="status ${statusClass(item.status)}">${escapeHTML(item.status || "Unknown")}</span></td>
+              <td>
+                <span class="status ${statusClass(item.status)}">
+                  ${escapeHTML(item.status || "Unknown")}
+                </span>
+              </td>
               <td>${formatDate(item.paid_at)}</td>
             </tr>
           `).join("")
@@ -825,7 +1037,13 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       const adminIds = admins.map(item => item.user_id);
       const emailMap = new Map();
 
-      if (adminIds.length) {
+      // A non-owner can always see their own email in their own row.
+      if (currentUser) {
+        emailMap.set(currentUser.id, currentUser.email || "Your account");
+      }
+
+      // The email RPC is restricted to the original Platform Owner.
+      if (currentIsOwner && adminIds.length) {
         const { data: users, error: usersError } =
           await supabaseClient.rpc("get_platform_admin_emails");
 
@@ -835,32 +1053,51 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       }
 
       adminsBody.innerHTML = admins.length
-        ? admins.map(item => `
-            <tr>
-              <td>${escapeHTML(emailMap.get(item.user_id) || "Email unavailable")} ${item.is_owner ? '<span class="status active">Platform Owner</span>' : '<span class="status">Administrator</span>'}</td>
-              <td>${escapeHTML(item.user_id)}</td>
-              <td>${formatDate(item.created_at)}</td>
-            </tr>
-          `).join("")
-        : '<tr><td colspan="3">No platform administrators found.</td></tr>';
+        ? admins.map(item => {
+            const isOwner = item.is_owner === true;
+
+            return `
+              <tr>
+                <td>${escapeHTML(emailMap.get(item.user_id) || "Restricted")}</td>
+                <td>
+                  <span class="role-badge ${isOwner ? "role-owner" : "role-platform-admin"}">
+                    ${isOwner ? "Platform Owner" : "Platform Administrator"}
+                  </span>
+                </td>
+                <td>${escapeHTML(item.user_id)}</td>
+                <td>${formatDate(item.created_at)}</td>
+              </tr>
+            `;
+          }).join("")
+        : '<tr><td colspan="4">No platform access accounts found.</td></tr>';
 
     } catch (error) {
       console.error("Platform data loading failed:", error);
+
       showError(
         "Some platform data could not be loaded. Check database permissions and try refreshing. " +
         (error.message || "")
       );
 
-      facilitiesBody.innerHTML = '<tr><td colspan="5">Unable to load facilities.</td></tr>';
-      subscriptionsBody.innerHTML = '<tr><td colspan="6">Unable to load subscriptions.</td></tr>';
-      paymentsBody.innerHTML = '<tr><td colspan="6">Unable to load payments.</td></tr>';
-      adminsBody.innerHTML = '<tr><td colspan="3">Unable to load administrator accounts.</td></tr>';
+      facilitiesBody.innerHTML =
+        '<tr><td colspan="5">Unable to load facilities.</td></tr>';
+
+      subscriptionsBody.innerHTML =
+        '<tr><td colspan="6">Unable to load subscriptions.</td></tr>';
+
+      paymentsBody.innerHTML =
+        '<tr><td colspan="6">Unable to load payments.</td></tr>';
+
+      adminsBody.innerHTML =
+        '<tr><td colspan="4">Unable to load platform access accounts.</td></tr>';
     }
   }
 
   function showManagementFeedback(message, isError = false) {
     const feedback = document.getElementById("managementFeedback");
-    feedback.innerHTML = `<div class="${isError ? "error" : "message"}">${escapeHTML(message)}</div>`;
+
+    feedback.innerHTML =
+      `<div class="${isError ? "error" : "message"}">${escapeHTML(message)}</div>`;
   }
 
   function isValidUuid(value) {
@@ -869,7 +1106,10 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
 
   async function grantAdministratorAccess() {
     if (!currentIsOwner) {
-      showManagementFeedback("Only the platform owner can grant administrator access.", true);
+      showManagementFeedback(
+        "Only the Platform Owner can grant administrator access.",
+        true
+      );
       return;
     }
 
@@ -886,7 +1126,11 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
     button.textContent = "Granting access...";
 
     try {
-      const { error } = await supabaseClient.rpc("grant_platform_admin", { p_user_id: userId });
+      const { error } = await supabaseClient.rpc(
+        "grant_platform_admin",
+        { p_user_id: userId }
+      );
+
       if (error) throw error;
 
       await supabaseClient.rpc("log_platform_activity", {
@@ -897,20 +1141,33 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       });
 
       input.value = "";
-      showManagementFeedback("Administrator access granted successfully.");
+
+      showManagementFeedback(
+        "Platform Administrator access granted successfully."
+      );
+
       await loadPlatformData();
+
     } catch (error) {
       console.error("Grant administrator access failed:", error);
-      showManagementFeedback(error.message || "Could not grant administrator access.", true);
+
+      showManagementFeedback(
+        error.message || "Could not grant administrator access.",
+        true
+      );
+
     } finally {
       button.disabled = false;
-      button.textContent = "Grant administrator access";
+      button.textContent = "Grant platform access";
     }
   }
 
   async function revokeAdministratorAccess() {
     if (!currentIsOwner) {
-      showManagementFeedback("Only the platform owner can revoke administrator access.", true);
+      showManagementFeedback(
+        "Only the Platform Owner can revoke administrator access.",
+        true
+      );
       return;
     }
 
@@ -919,16 +1176,27 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
     const button = document.getElementById("revokeAdminBtn");
 
     if (!isValidUuid(userId)) {
-      showManagementFeedback("Enter a valid administrator UUID.", true);
+      showManagementFeedback(
+        "Enter a valid administrator UUID.",
+        true
+      );
       return;
     }
 
-    if (userId.toLowerCase() === String(currentUser.id).toLowerCase()) {
-      showManagementFeedback("The platform owner cannot revoke their own access.", true);
+    if (
+      userId.toLowerCase() ===
+      String(currentUser.id).toLowerCase()
+    ) {
+      showManagementFeedback(
+        "The Platform Owner cannot revoke their own access.",
+        true
+      );
       return;
     }
 
-    if (!window.confirm("Are you sure you want to revoke platform administrator access from this account?")) {
+    if (!window.confirm(
+      "Are you sure you want to revoke Platform Administrator access from this account?"
+    )) {
       return;
     }
 
@@ -936,7 +1204,11 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
     button.textContent = "Revoking access...";
 
     try {
-      const { error } = await supabaseClient.rpc("revoke_platform_admin", { p_user_id: userId });
+      const { error } = await supabaseClient.rpc(
+        "revoke_platform_admin",
+        { p_user_id: userId }
+      );
+
       if (error) throw error;
 
       await supabaseClient.rpc("log_platform_activity", {
@@ -947,44 +1219,72 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       });
 
       input.value = "";
-      showManagementFeedback("Administrator access revoked successfully.");
+
+      showManagementFeedback(
+        "Platform Administrator access revoked successfully."
+      );
+
       await loadPlatformData();
+
     } catch (error) {
       console.error("Revoke administrator access failed:", error);
-      showManagementFeedback(error.message || "Could not revoke administrator access.", true);
+
+      showManagementFeedback(
+        error.message || "Could not revoke administrator access.",
+        true
+      );
+
     } finally {
       button.disabled = false;
-      button.textContent = "Revoke administrator access";
+      button.textContent = "Revoke platform access";
     }
   }
 
-  document.getElementById("grantAdminBtn").addEventListener("click", grantAdministratorAccess);
-  document.getElementById("revokeAdminBtn").addEventListener("click", revokeAdministratorAccess);
+  document.getElementById("grantAdminBtn").addEventListener(
+    "click",
+    grantAdministratorAccess
+  );
 
-  // Keep sidebar navigation links working and highlight the selected section.
+  document.getElementById("revokeAdminBtn").addEventListener(
+    "click",
+    revokeAdministratorAccess
+  );
+
+  // Sidebar navigation.
   document.querySelectorAll(".sidebar .nav-item").forEach(link => {
     link.addEventListener("click", event => {
       const targetId = link.getAttribute("href");
+
       if (!targetId || !targetId.startsWith("#")) return;
 
       const target = document.querySelector(targetId);
       if (!target) return;
 
       event.preventDefault();
+
       history.replaceState(null, "", targetId);
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
 
       document.querySelectorAll(".sidebar .nav-item").forEach(item => {
         item.classList.remove("active");
       });
+
       link.classList.add("active");
     });
   });
 
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
-    await supabaseClient.auth.signOut();
-    window.location.href = "super-admin-login.html";
-  });
+  // Logout.
+  document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async () => {
+      await supabaseClient.auth.signOut();
+      window.location.href = "super-admin-login.html";
+    }
+  );
 
   verifyPlatformAdmin();
 </script>
