@@ -338,7 +338,6 @@
       <div class="nav-label">ADMINISTRATION</div>
       <a href="#accounts" class="nav-item">Platform administrators</a>
       <a href="#security" class="nav-item">Security &amp; Access</a>
-      <section id="accounts" class="panel">
     </nav>
 
     <div class="sidebar-bottom">
@@ -796,6 +795,26 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       adminsBody.innerHTML = '<tr><td colspan="3">Unable to load administrator accounts.</td></tr>';
     }
   }
+
+  // Keep sidebar navigation links working and highlight the selected section.
+  document.querySelectorAll(".sidebar .nav-item").forEach(link => {
+    link.addEventListener("click", event => {
+      const targetId = link.getAttribute("href");
+      if (!targetId || !targetId.startsWith("#")) return;
+
+      const target = document.querySelector(targetId);
+      if (!target) return;
+
+      event.preventDefault();
+      history.replaceState(null, "", targetId);
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      document.querySelectorAll(".sidebar .nav-item").forEach(item => {
+        item.classList.remove("active");
+      });
+      link.classList.add("active");
+    });
+  });
 
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
