@@ -543,6 +543,33 @@
 
         <div class="panel">
           <div class="panel-header">
+            <h2>Platform Activity Logs</h2>
+            <button class="refresh-btn" onclick="loadPlatformData()">Refresh logs</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Administrator ID</th>
+                  <th>Action</th>
+                  <th>Record Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="platformAuditLogsTable">
+                <tr><td colspan="5">Loading platform activity logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="message" style="margin-top:12px;">
+            This section displays recorded platform activity. New administrator actions will be
+            written through a protected server-side operation in a later step.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
             <h2>Security Status</h2>
           </div>
 
@@ -667,7 +694,8 @@
         nursesResult,
         subscriptionsResult,
         paymentsResult,
-        adminsResult
+        adminsResult,
+        platformAuditLogsResult
       ] = await Promise.all([
         supabaseClient.from("facilities")
           .select("id,name,facility_type,email,subscription_status,created_at")
@@ -686,7 +714,12 @@
 
         supabaseClient.from("platform_admins")
           .select("user_id,created_at")
+          .order("created_at", { ascending: false }),
+
+        supabaseClient.from("platform_audit_logs")
+          .select("user_id,action,entity_type,entity_id,description,created_at")
           .order("created_at", { ascending: false })
+          .limit(100)
       ]);
 
       const results = [
@@ -694,7 +727,8 @@
         nursesResult,
         subscriptionsResult,
         paymentsResult,
-        adminsResult
+        adminsResult,
+        platformAuditLogsResult
       ];
 
       const failed = results.find(result => result.error);
@@ -704,6 +738,7 @@
       const subscriptions = subscriptionsResult.data || [];
       const payments = paymentsResult.data || [];
       const admins = adminsResult.data || [];
+      const platformAuditLogs = platformAuditLogsResult.data || [];
       document.getElementById("securityAdminCount").textContent = admins.length;
 
 document.getElementById("securityFacilityCount").textContent = facilities.length;
@@ -782,6 +817,19 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
           `).join("")
         : '<tr><td colspan="3">No platform administrators found.</td></tr>';
 
+      const platformAuditLogsBody = document.getElementById("platformAuditLogsTable");
+      platformAuditLogsBody.innerHTML = platformAuditLogs.length
+        ? platformAuditLogs.map(item => `
+            <tr>
+              <td>${formatDate(item.created_at)}</td>
+              <td>${escapeHTML(item.user_id || "—")}</td>
+              <td>${escapeHTML(item.action || "—")}</td>
+              <td>${escapeHTML(item.entity_type || "—")}</td>
+              <td>${escapeHTML(item.description || "—")}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="5">No platform activity has been recorded yet.</td></tr>';
+
     } catch (error) {
       console.error("Platform data loading failed:", error);
       showError(
@@ -793,6 +841,10 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
       subscriptionsBody.innerHTML = '<tr><td colspan="6">Unable to load subscriptions.</td></tr>';
       paymentsBody.innerHTML = '<tr><td colspan="6">Unable to load payments.</td></tr>';
       adminsBody.innerHTML = '<tr><td colspan="3">Unable to load administrator accounts.</td></tr>';
+      const auditBody = document.getElementById("platformAuditLogsTable");
+      if (auditBody) {
+        auditBody.innerHTML = '<tr><td colspan="5">Unable to load platform activity logs.</td></tr>';
+      }
     }
   }
 
