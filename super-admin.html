@@ -543,9 +543,17 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Platform Activity Logs</h2>
-            <button class="refresh-btn" onclick="loadPlatformData()">Refresh logs</button>
-          </div>
+<div class="panel-header">
+  <h2>Platform Activity Logs</h2>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="refresh-btn" onclick="recordTestActivity()">
+      Record Test Activity
+    </button>
+    <button class="refresh-btn" onclick="loadPlatformData()">
+      Refresh logs
+    </button>
+  </div>
+</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -848,7 +856,43 @@ document.getElementById("securityFacilityCount").textContent = facilities.length
     }
   }
 
+  async function recordTestActivity() {
+  const button = document.querySelector(
+    'button[onclick="recordTestActivity()"]'
+  );
+
+  try {
+    button.disabled = true;
+    button.textContent = "Recording...";
+
+    const { data, error } = await supabaseClient.rpc(
+      "log_platform_activity",
+      {
+        p_action: "TEST_ACTIVITY",
+        p_entity_type: "platform",
+        p_entity_id: null,
+        p_description: "Test activity recorded from the Super Administrator dashboard."
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Test activity recorded successfully.");
+
+    await loadPlatformData();
+
+  } catch (error) {
+    console.error("Activity recording failed:", error);
+    alert("Could not record activity: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Record Test Activity";
+  }
+}
+  
   // Keep sidebar navigation links working and highlight the selected section.
+  
   document.querySelectorAll(".sidebar .nav-item").forEach(link => {
     link.addEventListener("click", event => {
       const targetId = link.getAttribute("href");
