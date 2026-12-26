@@ -338,6 +338,7 @@
       <div class="nav-label">ADMINISTRATION</div>
       <a href="#accounts" class="nav-item">Platform administrators</a>
       <a href="#security" class="nav-item">Security &amp; Access</a>
+      <section id="accounts" class="panel">
     </nav>
 
     <div class="sidebar-bottom">
@@ -495,6 +496,76 @@
         </div>
       </section>
 
+        <section id="security" class="panel">
+        <div class="panel-header">
+          <h2>Security &amp; Access</h2>
+        </div>
+
+        <div class="message">
+          Monitor platform security, administrator authorization and facility access.
+        </div>
+
+        <div class="stats-grid" style="margin-top:20px;">
+          <div class="stat-card">
+            <div class="stat-label">Platform Administrators</div>
+            <div class="stat-value" id="securityAdminCount">—</div>
+            <div class="stat-note">Authorized platform accounts</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Registered Facilities</div>
+            <div class="stat-value" id="securityFacilityCount">—</div>
+            <div class="stat-note">Facilities on NurseRoster</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Access Verification</div>
+            <div class="stat-value" style="font-size:20px;">Enabled</div>
+            <div class="stat-note">Platform administrator verification</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Unauthorized Access</div>
+            <div class="stat-value" style="font-size:20px;">Protected</div>
+            <div class="stat-note">Unauthorized accounts are denied access</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:20px;">
+          <div class="panel-header">
+            <h2>Administrator Access Control</h2>
+          </div>
+
+          <div class="message">
+            Only accounts registered in the platform_admins database table
+            can access the Super Administrator dashboard.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Security Status</h2>
+          </div>
+
+          <table>
+            <tbody>
+              <tr>
+                <td>Administrator authentication</td>
+                <td><span class="status active">Enabled</span></td>
+              </tr>
+              <tr>
+                <td>Platform administrator authorization</td>
+                <td><span class="status active">Enabled</span></td>
+              </tr>
+              <tr>
+                <td>Facility administrator separation</td>
+                <td><span class="status active">Enabled</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
     </div>
   </main>
 </div>
@@ -634,6 +705,9 @@
       const subscriptions = subscriptionsResult.data || [];
       const payments = paymentsResult.data || [];
       const admins = adminsResult.data || [];
+      document.getElementById("securityAdminCount").textContent = admins.length;
+
+document.getElementById("securityFacilityCount").textContent = facilities.length;
 
       document.getElementById("totalFacilities").textContent = facilities.length;
       document.getElementById("totalNurses").textContent =
