@@ -370,7 +370,6 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item active">Nurse availability</a>
-       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
 
@@ -380,12 +379,12 @@
 
       <div class="nav-label">ADMINISTRATION</div>
 
-     <a href="reports.html" class="nav-item">Reports</a>
-          <a href="notifications.html" class="nav-item">Notifications</a>
+      <a href="reports.html" class="nav-item">Reports</a>
+      <a href="notifications.html" class="nav-item">Notifications</a>
       <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
     </nav>
-    
-       <div class="sidebar-bottom">
+
+    <div class="sidebar-bottom">
       NurseRoster<br>
       Healthcare workforce management
     </div>
@@ -607,6 +606,9 @@
         "Unable to load nurse availability: " + error.message,
         "error"
       );
+
+      tableBody.innerHTML =
+        '<tr><td colspan="6" class="empty">Unable to load availability records. Check the error message above.</td></tr>';
     }
   }
 
@@ -634,6 +636,10 @@
 
       select.appendChild(option);
     });
+
+    if (nurses.length === 0) {
+      select.innerHTML = '<option value="">No nurses registered</option>';
+    }
   }
 
   async function loadAvailability() {
@@ -654,7 +660,12 @@
   }
 
   function formatDate(dateString) {
+    if (!dateString) return "--";
+
     const parts = dateString.split("-");
+
+    if (parts.length !== 3) return dateString;
+
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
@@ -905,18 +916,23 @@
 
   searchInput.addEventListener("input", renderAvailability);
 
-  document.getElementById("logoutBtn").addEventListener("click", async function(event) {
-    event.preventDefault();
+  // FIX: Attach the logout event only if the button exists.
+  const logoutBtn = document.getElementById("logoutBtn");
 
-    const { error } = await supabaseClient.auth.signOut();
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function(event) {
+      event.preventDefault();
 
-    if (error) {
-      alert("Unable to sign out: " + error.message);
-      return;
-    }
+      const { error } = await supabaseClient.auth.signOut();
 
-    window.location.href = "login.html";
-  });
+      if (error) {
+        alert("Unable to sign out: " + error.message);
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+  }
 
   initializePage();
 </script>
