@@ -318,7 +318,6 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item active">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
 
@@ -328,8 +327,8 @@
 
       <div class="nav-label">ADMINISTRATION</div>
 
-     <a href="reports.html" class="nav-item">Reports</a>
-          <a href="notifications.html" class="nav-item">Notifications</a>
+      <a href="reports.html" class="nav-item">Reports</a>
+      <a href="notifications.html" class="nav-item">Notifications</a>
       <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
     </nav>
 
@@ -844,22 +843,27 @@
     }
   });
 
-  document.getElementById("logoutBtn").addEventListener("click", async event => {
-    event.preventDefault();
+  // FIX: The page has no logoutBtn element.
+  // Only attach the logout event if that element exists.
+  const logoutBtn = document.getElementById("logoutBtn");
 
-    const { error } = await supabaseClient.auth.signOut();
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async event => {
+      event.preventDefault();
 
-    if (error) {
-      alert("Unable to sign out: " + error.message);
-      return;
-    }
+      const { error } = await supabaseClient.auth.signOut();
 
-    window.location.href = "login.html";
-  });
+      if (error) {
+        alert("Unable to sign out: " + error.message);
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+  }
 
   initializePage();
 </script>
 
 </body>
 </html>
-
