@@ -808,3 +808,33 @@ a {
   cursor: pointer;
   color: #64748b;
 }
+
+/* Keep NurseRoster sidebar fixed while page content scrolls */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 1000;
+}
+
+/* Keep main content beside the fixed sidebar */
+.main-content {
+    margin-left: 250px;
+    min-height: 100vh;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+}
