@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,14 +18,30 @@
       font-family: Arial, sans-serif;
     }
 
-    .app-layout { display: flex; min-height: 100vh; }
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
 
     .sidebar {
       width: 245px;
+      flex-shrink: 0;
       background: #142b43;
       color: white;
       padding: 28px 18px;
-      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 5px; }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #40566b;
+      border-radius: 10px;
     }
 
     .brand {
@@ -32,6 +49,11 @@
       font-weight: 700;
       letter-spacing: -0.5px;
       margin: 0 0 40px 8px;
+    }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
     }
 
     .brand span { color: #39c6b0; }
@@ -69,16 +91,10 @@
       cursor: default;
     }
 
-    .sidebar-bottom {
-      margin-top: 45px;
-      padding: 15px 10px;
-      border-top: 1px solid #344b61;
-      color: #b8c7d5;
-      font-size: 12px;
-      line-height: 1.7;
+    .main-area {
+      flex: 1;
+      min-width: 0;
     }
-
-    .main-area { flex: 1; min-width: 0; }
 
     .topbar {
       min-height: 76px;
@@ -91,7 +107,10 @@
       gap: 15px;
     }
 
-    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
 
     .user-area {
       display: flex;
@@ -294,7 +313,11 @@
       .app-layout { display: block; }
 
       .sidebar {
+        position: relative;
+        top: auto;
         width: 100%;
+        height: auto;
+        overflow: visible;
         padding: 17px;
       }
 
@@ -306,9 +329,12 @@
         gap: 5px;
       }
 
-      .nav-label, .sidebar-bottom { display: none; }
+      .nav-label { display: none; }
 
-      .nav-item { padding: 9px; margin: 0; }
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
 
       .topbar {
         padding: 12px 18px;
@@ -331,7 +357,9 @@
 <div class="app-layout">
 
   <aside class="sidebar">
-    <div class="brand">Nurse<span>Roster</span></div>
+    <div class="brand">
+      <a href="dashboard.html">Nurse<span>Roster</span></a>
+    </div>
 
     <nav>
       <div class="nav-label">WORKSPACE</div>
@@ -341,7 +369,6 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-      <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
       <a href="rosters.html" class="nav-item">Duty rosters</a>
@@ -350,14 +377,9 @@
 
       <div class="nav-label">ADMINISTRATION</div>
       <a href="reports.html" class="nav-item active">Reports</a>
-           <a href="notifications.html" class="nav-item">Notifications</a>
-      <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
+      <a href="notifications.html" class="nav-item">Notifications</a>
+      <a href="subscription-billing.html" class="nav-item">Subscription &amp; billing</a>
     </nav>
-
-    <div class="sidebar-bottom">
-      NurseRoster<br>
-      Healthcare workforce management
-    </div>
   </aside>
 
   <main class="main-area">
@@ -637,11 +659,6 @@ async function showReport(type) {
       if (departmentsResult.error) throw departmentsResult.error;
       if (wardsResult.error) throw wardsResult.error;
 
-      const departmentNames = {};
-      (departmentsResult.data || []).forEach(dept => {
-        departmentNames[dept.name] = dept.name;
-      });
-
       rows = (departmentsResult.data || []).map(dept => ({
         type: "Department",
         name: dept.name,
@@ -821,3 +838,4 @@ loadPage();
 
 </body>
 </html>
+
