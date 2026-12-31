@@ -17,14 +17,12 @@
       font-family: Arial, sans-serif;
     }
 
-    /* MAIN LAYOUT */
     .layout {
       display: flex;
       min-height: 100vh;
       align-items: flex-start;
     }
 
-    /* SIDEBAR */
     .sidebar {
       width: 245px;
       flex-shrink: 0;
@@ -38,9 +36,7 @@
       align-self: flex-start;
     }
 
-    .sidebar::-webkit-scrollbar {
-      width: 5px;
-    }
+    .sidebar::-webkit-scrollbar { width: 5px; }
 
     .sidebar::-webkit-scrollbar-thumb {
       background: #40566b;
@@ -56,9 +52,7 @@
       margin: 0 0 40px 8px;
     }
 
-    .brand span {
-      color: #39c6b0;
-    }
+    .brand span { color: #39c6b0; }
 
     .nav-label {
       color: #91a3b6;
@@ -91,7 +85,6 @@
       border-left-color: #39c6b0;
     }
 
-    /* MAIN CONTENT */
     .main {
       flex: 1;
       min-width: 0;
@@ -125,7 +118,6 @@
       line-height: 1.6;
     }
 
-    /* CONTENT GRID */
     .content-grid {
       display: grid;
       grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
@@ -154,10 +146,7 @@
       margin-bottom: 22px;
     }
 
-    /* FORM */
-    .form-group {
-      margin-bottom: 17px;
-    }
+    .form-group { margin-bottom: 17px; }
 
     label {
       display: block;
@@ -182,7 +171,6 @@
       box-shadow: 0 0 0 3px rgba(32,168,140,.1);
     }
 
-    /* BUTTONS */
     .btn {
       border: none;
       padding: 11px 17px;
@@ -198,11 +186,10 @@
       width: 100%;
     }
 
-    .btn-primary:hover {
-      background: #066c60;
-    }
+    .btn-primary:hover { background: #066c60; }
 
-    .btn-primary:disabled {
+    .btn-primary:disabled,
+    .btn-danger:disabled {
       opacity: .6;
       cursor: not-allowed;
     }
@@ -212,9 +199,7 @@
       color: #33465e;
     }
 
-    .btn-secondary:hover {
-      background: #dce4ee;
-    }
+    .btn-secondary:hover { background: #dce4ee; }
 
     .btn-small {
       padding: 7px 11px;
@@ -222,7 +207,13 @@
       margin: 2px;
     }
 
-    /* MESSAGES */
+    .btn-danger {
+      background: #fde8e8;
+      color: #b42318;
+    }
+
+    .btn-danger:hover { background: #fbd5d5; }
+
     .message {
       padding: 11px;
       border-radius: 7px;
@@ -242,10 +233,7 @@
       color: #b42318;
     }
 
-    /* TABLE */
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -280,18 +268,12 @@
       line-height: 1.6;
     }
 
-    /* TABLET */
     @media(max-width: 950px) {
-      .content-grid {
-        grid-template-columns: 1fr;
-      }
+      .content-grid { grid-template-columns: 1fr; }
     }
 
-    /* MOBILE */
     @media(max-width: 750px) {
-      .layout {
-        display: block;
-      }
+      .layout { display: block; }
 
       .sidebar {
         position: relative;
@@ -302,9 +284,7 @@
         padding: 17px;
       }
 
-      .brand {
-        margin: 0 0 15px 5px;
-      }
+      .brand { margin: 0 0 15px 5px; }
 
       .sidebar nav {
         display: flex;
@@ -312,9 +292,7 @@
         gap: 4px;
       }
 
-      .nav-label {
-        display: none;
-      }
+      .nav-label { display: none; }
 
       .nav-item {
         padding: 9px 11px;
@@ -322,32 +300,20 @@
         font-size: 13px;
       }
 
-      .main {
-        padding: 24px 18px;
-      }
+      .main { padding: 24px 18px; }
 
       .topbar {
         align-items: flex-start;
         flex-direction: column;
       }
 
-      .user-info {
-        text-align: left;
-      }
+      .user-info { text-align: left; }
     }
 
     @media(max-width: 480px) {
-      .main {
-        padding: 15px;
-      }
-
-      .panel {
-        padding: 18px;
-      }
-
-      .topbar h1 {
-        font-size: 22px;
-      }
+      .main { padding: 15px; }
+      .panel { padding: 18px; }
+      .topbar h1 { font-size: 22px; }
     }
   </style>
 </head>
@@ -502,8 +468,8 @@
         </div>
 
         <div class="status-note">
-          You can edit an existing requirement whenever your facility's
-          staffing needs change.
+          You can edit or delete an existing requirement whenever your
+          facility's staffing needs change.
         </div>
       </section>
 
@@ -704,6 +670,8 @@
       numberCell.textContent = requirement.minimum_nurses;
 
       const actionCell = document.createElement("td");
+
+      // EDIT BUTTON
       const editButton = document.createElement("button");
 
       editButton.type = "button";
@@ -714,7 +682,18 @@
         editRequirement(requirement.id);
       });
 
-      actionCell.appendChild(editButton);
+      // DELETE BUTTON
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-danger btn-small";
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener("click", () => {
+        deleteRequirement(requirement.id, deleteButton);
+      });
+
+      actionCell.append(editButton, deleteButton);
 
       row.append(
         wardCell,
@@ -761,6 +740,71 @@
     formMessage.style.display = "none";
 
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // DELETE STAFFING REQUIREMENT
+  async function deleteRequirement(id, button) {
+    const requirement = requirements.find(item => item.id === id);
+
+    if (!requirement) {
+      alert("Staffing requirement could not be found.");
+      return;
+    }
+
+    const ward = wards.find(w => w.id === requirement.ward_id);
+    const shift = shifts.find(s => s.id === requirement.shift_id);
+
+    const confirmed = confirm(
+      `Delete this staffing requirement?\n\n` +
+      `Ward: ${ward ? ward.name : "Unknown ward"}\n` +
+      `Shift: ${shift ? shift.name : "Unknown shift"}\n` +
+      `Minimum nurses: ${requirement.minimum_nurses}\n\n` +
+      `This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("staffing_requirements")
+        .delete()
+        .eq("id", id)
+        .eq("facility_id", currentFacilityId)
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "The requirement was not deleted. You may not have permission to delete it, or it may already have been removed."
+        );
+      }
+
+      if (editingRequirementId === id) {
+        resetForm();
+      }
+
+      await loadRequirements();
+
+      showMessage(
+        "Staffing requirement deleted successfully.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Delete requirement error:", error);
+
+      alert(
+        "Unable to delete staffing requirement: " + error.message
+      );
+
+      button.disabled = false;
+      button.textContent = "Delete";
+    }
   }
 
   function resetForm() {
@@ -888,7 +932,6 @@
     }
   });
 
-  // Only attach logout if a logout button exists.
   const logoutBtn = document.getElementById("logoutBtn");
 
   if (logoutBtn) {
