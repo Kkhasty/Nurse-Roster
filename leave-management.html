@@ -17,14 +17,34 @@
       font-family: Arial, sans-serif;
     }
 
-    .app-layout { display: flex; min-height: 100vh; }
+    /* DASHBOARD LAYOUT */
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
 
     .sidebar {
       width: 245px;
+      flex-shrink: 0;
       background: #142b43;
       color: white;
       padding: 28px 18px;
-      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #40566b;
+      border-radius: 10px;
     }
 
     .brand {
@@ -39,7 +59,9 @@
       text-decoration: none;
     }
 
-    .brand span { color: #39c6b0; }
+    .brand span {
+      color: #39c6b0;
+    }
 
     .nav-label {
       color: #91a3b6;
@@ -60,7 +82,7 @@
     }
 
     .nav-item:hover {
-      background: #24445f;
+      background: #1c3a55;
       color: white;
     }
 
@@ -70,21 +92,10 @@
       border-left: 3px solid #39c6b0;
     }
 
-    .nav-item.disabled {
-      opacity: .55;
-      cursor: default;
+    .main {
+      flex: 1;
+      min-width: 0;
     }
-
-    .sidebar-bottom {
-      margin-top: 45px;
-      padding: 15px 10px;
-      border-top: 1px solid #344b61;
-      color: #b8c7d5;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .main-area { flex: 1; min-width: 0; }
 
     .topbar {
       min-height: 76px;
@@ -97,7 +108,10 @@
       gap: 15px;
     }
 
-    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
 
     .user-area {
       display: flex;
@@ -129,7 +143,9 @@
       cursor: pointer;
     }
 
-    .logout-btn:hover { background: #f5f7fa; }
+    .logout-btn:hover {
+      background: #f5f7fa;
+    }
 
     .content {
       padding: 35px;
@@ -137,7 +153,9 @@
       margin: auto;
     }
 
-    .page-heading { margin-bottom: 28px; }
+    .page-heading {
+      margin-bottom: 28px;
+    }
 
     .eyebrow {
       color: #0b9b89;
@@ -236,7 +254,9 @@
       min-width: 180px;
     }
 
-    .filters input { flex: 1; }
+    .filters input {
+      flex: 1;
+    }
 
     .filters input:focus,
     .filters select:focus,
@@ -246,7 +266,9 @@
       box-shadow: 0 0 0 3px rgba(21,155,139,.10);
     }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      overflow-x: auto;
+    }
 
     table {
       width: 100%;
@@ -321,14 +343,18 @@
       color: white;
     }
 
-    .btn-primary:hover { background: #06695d; }
+    .btn-primary:hover {
+      background: #06695d;
+    }
 
     .btn-danger {
       background: #fdecec;
       color: #b42318;
     }
 
-    .btn-danger:hover { background: #fbdada; }
+    .btn-danger:hover {
+      background: #fbdada;
+    }
 
     .btn-secondary {
       background: #edf2f6;
@@ -336,7 +362,9 @@
       border: 1px solid #dce3ea;
     }
 
-    .btn-secondary:hover { background: #e3eaf0; }
+    .btn-secondary:hover {
+      background: #e3eaf0;
+    }
 
     .btn:disabled {
       opacity: .6;
@@ -381,7 +409,9 @@
       padding: 18px;
     }
 
-    .modal-overlay.show { display: flex; }
+    .modal-overlay.show {
+      display: flex;
+    }
 
     .modal {
       width: 100%;
@@ -439,40 +469,92 @@
     }
 
     @media(max-width: 1050px) {
-      .overview-grid { grid-template-columns: repeat(3, 1fr); }
+      .overview-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
+    /* MOBILE LAYOUT */
+
     @media(max-width: 750px) {
-      .app-layout { display: block; }
-      .sidebar { width: 100%; padding: 17px; }
-      .brand { margin: 0 0 15px 5px; }
-      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 12px 18px; min-height: 65px; }
-      .content { padding: 24px 18px; }
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        top: auto;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        padding: 17px;
+      }
+
+      .brand {
+        margin: 0 0 15px 5px;
+      }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
+      .content {
+        padding: 24px 18px;
+      }
     }
 
     @media(max-width: 550px) {
-      .overview-grid { grid-template-columns: 1fr; }
-      .user-area { gap: 8px; }
-      h1 { font-size: 23px; }
-      .panel { padding: 17px; }
-      .filters input, .filters select { width: 100%; }
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .user-area {
+        gap: 8px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .filters input,
+      .filters select {
+        width: 100%;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<div class="app-layout">
+<div class="layout">
 
   <aside class="sidebar">
+
     <div class="brand">
       <a href="dashboard.html">Nurse<span>Roster</span></a>
     </div>
 
-  <nav>
+    <nav>
       <div class="nav-label">WORKSPACE</div>
 
       <a href="dashboard.html" class="nav-item">Dashboard</a>
@@ -481,7 +563,6 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
 
@@ -491,18 +572,14 @@
 
       <div class="nav-label">ADMINISTRATION</div>
 
-     <a href="reports.html" class="nav-item">Reports</a>
+      <a href="reports.html" class="nav-item">Reports</a>
       <a href="notifications.html" class="nav-item">Notifications</a>
-     <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
+      <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
     </nav>
 
-    <div class="sidebar-bottom">
-      NurseRoster<br>
-      Healthcare workforce management
-    </div>
   </aside>
 
-  <main class="main-area">
+  <main class="main">
 
     <header class="topbar">
       <div class="topbar-title">Leave management</div>
