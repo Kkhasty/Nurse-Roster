@@ -17,14 +17,30 @@
       font-family: Arial, sans-serif;
     }
 
-    .app-layout { display: flex; min-height: 100vh; }
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
 
     .sidebar {
       width: 245px;
+      flex-shrink: 0;
       background: #142b43;
       color: white;
       padding: 28px 18px;
-      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 5px; }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #40566b;
+      border-radius: 10px;
     }
 
     .brand {
@@ -68,16 +84,10 @@
       color: white;
     }
 
-    .sidebar-bottom {
-      margin-top: 45px;
-      padding: 15px 10px;
-      border-top: 1px solid #344b61;
-      color: #b8c7d5;
-      font-size: 12px;
-      line-height: 1.7;
+    .main-area {
+      flex: 1;
+      min-width: 0;
     }
-
-    .main-area { flex: 1; min-width: 0; }
 
     .topbar {
       min-height: 76px;
@@ -90,7 +100,10 @@
       gap: 15px;
     }
 
-    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
 
     .user-area {
       display: flex;
@@ -137,8 +150,16 @@
       margin-bottom: 25px;
     }
 
-    h1 { font-size: 25px; margin: 0 0 8px; }
-    .subtitle { color: #718096; font-size: 14px; margin: 0; }
+    h1 {
+      font-size: 25px;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      color: #718096;
+      font-size: 14px;
+      margin: 0;
+    }
 
     .facility-badge {
       background: #e0f4f0;
@@ -243,7 +264,8 @@
       color: #946200;
     }
 
-    .status.past_due, .status.expired, .status.failed, .status.cancelled {
+    .status.past_due, .status.expired,
+    .status.failed, .status.cancelled {
       background: #fde8e8;
       color: #b42318;
     }
@@ -298,18 +320,47 @@
       color: #245477;
     }
 
-    .loading { color: #718096; font-size: 14px; }
+    .loading {
+      color: #718096;
+      font-size: 14px;
+    }
 
     @media (max-width: 750px) {
       .app-layout { display: block; }
-      .sidebar { width: 100%; padding: 17px; }
+
+      .sidebar {
+        position: relative;
+        top: auto;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        padding: 17px;
+      }
+
       .brand { margin: 0 0 15px 5px; }
-      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 12px 18px; min-height: 65px; }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label { display: none; }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
       .content { padding: 24px 18px; }
+
       .summary-grid { grid-template-columns: 1fr; }
+
       .details-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -329,7 +380,6 @@
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
       <a href="rosters.html" class="nav-item">Duty rosters</a>
@@ -341,11 +391,6 @@
       <a href="notifications.html" class="nav-item">Notifications</a>
       <a href="subscription-billing.html" class="nav-item active">Subscription & billing</a>
     </nav>
-
-    <div class="sidebar-bottom">
-      NurseRoster<br>
-      Healthcare workforce management
-    </div>
   </aside>
 
   <main class="main-area">
@@ -485,6 +530,7 @@
 
   function statusBadge(status) {
     const safeStatus = String(status || "unknown").toLowerCase();
+
     return `<span class="status ${escapeHTML(safeStatus)}">${escapeHTML(safeStatus.replaceAll("_", " "))}</span>`;
   }
 
@@ -526,10 +572,13 @@
 
       if (!["super_admin", "nurse_in_charge"].includes(membership.role)) {
         showMessage("You do not have permission to view facility billing information.");
+
         document.getElementById("subscriptionDetails").textContent =
           "Access to this page is restricted to authorised facility management.";
+
         document.getElementById("paymentTable").innerHTML =
           '<tr><td colspan="5" class="empty-state">You do not have permission to view payment history.</td></tr>';
+
         return;
       }
 
@@ -572,9 +621,12 @@
 
     } catch (error) {
       console.error("Subscription page error:", error);
+
       showMessage(error.message || "Unable to load subscription information.");
+
       document.getElementById("subscriptionDetails").textContent =
         "Subscription information could not be loaded.";
+
       document.getElementById("paymentTable").innerHTML =
         '<tr><td colspan="5" class="empty-state">Payment history could not be loaded.</td></tr>';
     }
@@ -664,4 +716,3 @@
 </script>
 
 </body>
-</html>
