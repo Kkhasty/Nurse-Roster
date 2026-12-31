@@ -193,41 +193,27 @@
 
         <div class="form-group">
           <label for="fullName">Full name</label>
-          <input
-            type="text"
-            id="fullName"
-            placeholder="Enter your full name"
-            required
-          >
+          <input type="text" id="fullName"
+            placeholder="Enter your full name" required>
         </div>
 
         <div class="form-group">
           <label for="phone">Phone number</label>
-          <input
-            type="tel"
-            id="phone"
-            placeholder="Enter your phone number"
-          >
+          <input type="tel" id="phone"
+            placeholder="Enter your phone number">
         </div>
 
         <div class="form-group">
           <label for="facilityName">Facility name</label>
-          <input
-            type="text"
-            id="facilityName"
-            placeholder="Enter your registered facility name"
-            required
-          >
+          <input type="text" id="facilityName"
+            placeholder="Enter your registered facility name" required>
         </div>
 
         <div class="form-group">
           <label for="staffId">Staff ID</label>
-          <input
-            type="text"
-            id="staffId"
+          <input type="text" id="staffId"
             placeholder="Enter the Staff ID given by your facility"
-            required
-          >
+            required>
           <p class="help-text">
             Your facility administrator must have already added you
             to the NurseRoster staff records.
@@ -236,12 +222,8 @@
 
         <div class="form-group">
           <label for="email">Email address</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="Enter your registered staff email"
-            required
-          >
+          <input type="email" id="email"
+            placeholder="Enter your registered staff email" required>
           <p class="help-text">
             Use the same email address your facility administrator
             entered in your staff record.
@@ -250,24 +232,16 @@
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input
-            type="password"
-            id="password"
+          <input type="password" id="password"
             placeholder="Create a password"
-            minlength="8"
-            required
-          >
+            minlength="8" required>
         </div>
 
         <div class="form-group">
           <label for="confirmPassword">Confirm password</label>
-          <input
-            type="password"
-            id="confirmPassword"
+          <input type="password" id="confirmPassword"
             placeholder="Enter your password again"
-            minlength="8"
-            required
-          >
+            minlength="8" required>
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">
@@ -294,6 +268,9 @@
     const message = document.getElementById("message");
     const submitBtn = document.getElementById("submitBtn");
 
+    const NURSE_LOGIN_URL =
+      "https://kkhasty.github.io/Nurse-Roster/nurse-login.html";
+
     function showMessage(text, type) {
       message.textContent = text;
       message.className = "message " + type;
@@ -316,7 +293,10 @@
       }
 
       if (password.length < 8) {
-        showMessage("Your password must contain at least 8 characters.", "error");
+        showMessage(
+          "Your password must contain at least 8 characters.",
+          "error"
+        );
         return;
       }
 
@@ -328,6 +308,7 @@
           email: email,
           password: password,
           options: {
+            emailRedirectTo: NURSE_LOGIN_URL,
             data: {
               full_name: fullName,
               phone: phone
@@ -350,8 +331,8 @@
 
           if (linkError) {
             showMessage(
-              "Your account was created, but we could not link it to your staff record. " +
-              linkError.message +
+              "Your account was created, but we could not link it to " +
+              "your staff record. " + linkError.message +
               " Please use Nurse Login to try linking again.",
               "error"
             );
@@ -359,7 +340,8 @@
           }
 
           showMessage(
-            "Your nurse account has been created and linked successfully. Redirecting to your portal...",
+            "Your nurse account has been created and linked successfully. " +
+            "Redirecting to your portal...",
             "success"
           );
 
@@ -369,15 +351,20 @@
 
         } else {
           showMessage(
-            "Your account has been created. Please check your email and confirm your email address. " +
-            "After confirmation, return to Nurse Login and enter your facility name and Staff ID to link your account.",
+            "Your account has been created. Please check your email " +
+            "and confirm your email address. After confirmation, " +
+            "you will be redirected to Nurse Login to access your account.",
             "success"
           );
+
           form.reset();
         }
 
       } catch (error) {
-        showMessage(error.message || "Registration failed. Please try again.", "error");
+        showMessage(
+          error.message || "Registration failed. Please try again.",
+          "error"
+        );
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Create Nurse Account";
