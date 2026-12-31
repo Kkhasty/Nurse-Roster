@@ -17,19 +17,37 @@
       font-family: Arial, sans-serif;
     }
 
-    /* DASHBOARD LAYOUT */
+    /* MAIN APPLICATION LAYOUT */
 
-    .app-layout {
+    .layout {
       display: flex;
       min-height: 100vh;
+      align-items: flex-start;
     }
+
+    /* FIXED SIDEBAR */
 
     .sidebar {
       width: 245px;
+      flex-shrink: 0;
       background: #142b43;
       color: white;
       padding: 28px 18px;
-      flex-shrink: 0;
+
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #40566b;
+      border-radius: 10px;
     }
 
     .brand {
@@ -39,7 +57,9 @@
       margin: 0 0 40px 8px;
     }
 
-    .brand span { color: #39c6b0; }
+    .brand span {
+      color: #39c6b0;
+    }
 
     .brand a {
       color: white;
@@ -65,7 +85,7 @@
     }
 
     .nav-item:hover {
-      background: #24445f;
+      background: #1c3a55;
       color: white;
     }
 
@@ -75,21 +95,9 @@
       border-left: 3px solid #39c6b0;
     }
 
-    .nav-item.disabled {
-      opacity: .55;
-      cursor: default;
-    }
+    /* MAIN CONTENT */
 
-    .sidebar-bottom {
-      margin-top: 45px;
-      padding: 15px 10px;
-      border-top: 1px solid #344b61;
-      color: #b8c7d5;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .main-area {
+    .main {
       flex: 1;
       min-width: 0;
     }
@@ -140,7 +148,9 @@
       cursor: pointer;
     }
 
-    .logout-btn:hover { background: #f5f7fa; }
+    .logout-btn:hover {
+      background: #f5f7fa;
+    }
 
     .content {
       padding: 35px;
@@ -204,7 +214,9 @@
       line-height: 1.5;
     }
 
-    .form-group { margin-bottom: 17px; }
+    .form-group {
+      margin-bottom: 17px;
+    }
 
     label {
       display: block;
@@ -247,7 +259,9 @@
       cursor: pointer;
     }
 
-    .primary-btn:hover { background: #066c60; }
+    .primary-btn:hover {
+      background: #066c60;
+    }
 
     .primary-btn:disabled {
       opacity: .6;
@@ -264,7 +278,9 @@
       font-size: 12px;
     }
 
-    .secondary-btn[hidden] { display: none; }
+    .secondary-btn[hidden] {
+      display: none;
+    }
 
     .list-item {
       border: 1px solid #e9eef2;
@@ -303,7 +319,9 @@
       flex-shrink: 0;
     }
 
-    .edit-btn:hover { background: #f0faf7; }
+    .edit-btn:hover {
+      background: #f0faf7;
+    }
 
     .empty-state {
       color: #8793a1;
@@ -339,19 +357,33 @@
       padding: 25px 0 10px;
     }
 
+    /* TABLET */
+
     @media (max-width: 950px) {
-      .workspace { grid-template-columns: 1fr; }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
     }
 
+    /* MOBILE */
+
     @media (max-width: 750px) {
-      .app-layout { display: block; }
+      .layout {
+        display: block;
+      }
 
       .sidebar {
+        position: relative;
+        top: auto;
         width: 100%;
+        height: auto;
+        overflow: visible;
         padding: 17px;
       }
 
-      .brand { margin: 0 0 15px 5px; }
+      .brand {
+        margin: 0 0 15px 5px;
+      }
 
       .sidebar nav {
         display: flex;
@@ -359,8 +391,7 @@
         gap: 5px;
       }
 
-      .nav-label,
-      .sidebar-bottom {
+      .nav-label {
         display: none;
       }
 
@@ -374,7 +405,9 @@
         min-height: 65px;
       }
 
-      .content { padding: 24px 18px; }
+      .content {
+        padding: 24px 18px;
+      }
     }
 
     @media (max-width: 500px) {
@@ -383,9 +416,13 @@
         flex-direction: column;
       }
 
-      .user-area { width: 100%; }
+      .user-area {
+        width: 100%;
+      }
 
-      .panel { padding: 19px; }
+      .panel {
+        padding: 19px;
+      }
 
       .list-item {
         align-items: flex-start;
@@ -396,7 +433,7 @@
 
 <body>
 
-<div class="app-layout">
+<div class="layout">
 
   <aside class="sidebar">
 
@@ -404,15 +441,16 @@
       <a href="dashboard.html">Nurse<span>Roster</span></a>
     </div>
 
-   <nav>
+    <nav>
       <div class="nav-label">WORKSPACE</div>
 
-      <a href="dashboard.html" class="nav-item ">Dashboard</a>
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
       <a href="staff.html" class="nav-item">Staff management</a>
       <a href="departments.html" class="nav-item active">Departments & wards</a>
       <a href="shifts.html" class="nav-item">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
+
       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
@@ -423,19 +461,14 @@
 
       <div class="nav-label">ADMINISTRATION</div>
 
-     <a href="reports.html" class="nav-item">Reports</a>
-         <a href="notifications.html" class="nav-item">Notifications</a>
-     <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
+      <a href="reports.html" class="nav-item">Reports</a>
+      <a href="notifications.html" class="nav-item">Notifications</a>
+      <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
     </nav>
-
-    <div class="sidebar-bottom">
-      NurseRoster<br>
-      Healthcare workforce management
-    </div>
 
   </aside>
 
-  <main class="main-area">
+  <main class="main">
 
     <header class="topbar">
 
