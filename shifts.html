@@ -17,14 +17,37 @@
       font-family: Arial, sans-serif;
     }
 
-    .app-layout { display: flex; min-height: 100vh; }
+    /* MAIN APPLICATION LAYOUT */
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
+
+    /* FIXED SIDEBAR */
 
     .sidebar {
       width: 245px;
+      flex-shrink: 0;
       background: #142b43;
       color: white;
       padding: 28px 18px;
-      flex-shrink: 0;
+
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #40566b;
+      border-radius: 10px;
     }
 
     .brand {
@@ -37,7 +60,9 @@
       text-decoration: none;
     }
 
-    .brand span { color: #39c6b0; }
+    .brand span {
+      color: #39c6b0;
+    }
 
     .nav-label {
       color: #91a3b6;
@@ -58,7 +83,7 @@
     }
 
     .nav-item:hover {
-      background: #24445f;
+      background: #1c3a55;
       color: white;
     }
 
@@ -68,21 +93,12 @@
       border-left: 3px solid #39c6b0;
     }
 
-    .nav-item.disabled {
-      opacity: .55;
-      cursor: default;
-    }
+    /* MAIN CONTENT */
 
-    .sidebar-bottom {
-      margin-top: 45px;
-      padding: 15px 10px;
-      border-top: 1px solid #344b61;
-      color: #b8c7d5;
-      font-size: 12px;
-      line-height: 1.7;
+    .main {
+      flex: 1;
+      min-width: 0;
     }
-
-    .main-area { flex: 1; min-width: 0; }
 
     .topbar {
       min-height: 76px;
@@ -130,7 +146,9 @@
       cursor: pointer;
     }
 
-    .logout-btn:hover { background: #f4f7fa; }
+    .logout-btn:hover {
+      background: #f4f7fa;
+    }
 
     .content {
       padding: 35px;
@@ -138,7 +156,11 @@
       margin: auto;
     }
 
-    .page-heading { margin-bottom: 28px; }
+    /* PAGE CONTENT */
+
+    .page-heading {
+      margin-bottom: 28px;
+    }
 
     .eyebrow {
       color: #0b9b89;
@@ -189,7 +211,9 @@
       line-height: 1.5;
     }
 
-    .form-group { margin-bottom: 17px; }
+    .form-group {
+      margin-bottom: 17px;
+    }
 
     label {
       display: block;
@@ -210,7 +234,9 @@
       background: white;
     }
 
-    textarea { resize: vertical; }
+    textarea {
+      resize: vertical;
+    }
 
     input:focus, textarea:focus {
       outline: none;
@@ -245,7 +271,9 @@
       width: 100%;
     }
 
-    .btn-primary:hover { background: #06695d; }
+    .btn-primary:hover {
+      background: #06695d;
+    }
 
     .btn-primary:disabled {
       opacity: .6;
@@ -258,7 +286,9 @@
       border: 1px solid #dce3ea;
     }
 
-    .btn-secondary:hover { background: #e3eaf0; }
+    .btn-secondary:hover {
+      background: #e3eaf0;
+    }
 
     .btn-small {
       padding: 7px 11px;
@@ -275,10 +305,19 @@
       line-height: 1.5;
     }
 
-    .success { background: #e5f7ef; color: #14734c; }
-    .error { background: #fdecec; color: #b42318; }
+    .success {
+      background: #e5f7ef;
+      color: #14734c;
+    }
 
-    .table-wrap { overflow-x: auto; }
+    .error {
+      background: #fdecec;
+      color: #b42318;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
 
     table {
       width: 100%;
@@ -333,32 +372,73 @@
       padding: 25px 0 10px;
     }
 
+    /* TABLET */
+
     @media(max-width: 950px) {
-      .content-grid { grid-template-columns: 1fr; }
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
+    /* MOBILE */
+
     @media(max-width: 750px) {
-      .app-layout { display: block; }
-      .sidebar { width: 100%; padding: 17px; }
-      .brand { margin: 0 0 15px 5px; }
-      .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      .nav-item { padding: 9px; margin: 0; }
-      .topbar { padding: 12px 18px; min-height: 65px; }
-      .content { padding: 24px 18px; }
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        top: auto;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        padding: 17px;
+      }
+
+      .brand {
+        margin: 0 0 15px 5px;
+      }
+
+      .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .nav-label {
+        display: none;
+      }
+
+      .nav-item {
+        padding: 9px;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 12px 18px;
+        min-height: 65px;
+      }
+
+      .content {
+        padding: 24px 18px;
+      }
     }
 
     @media(max-width: 500px) {
-      .time-grid { grid-template-columns: 1fr; }
+      .time-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 
 <body>
 
-<div class="app-layout">
+<div class="layout">
 
   <aside class="sidebar">
+
     <a href="dashboard.html" class="brand">
       Nurse<span>Roster</span>
     </a>
@@ -372,7 +452,8 @@
       <a href="shifts.html" class="nav-item active">Shift management</a>
       <a href="staffing-requirements.html" class="nav-item">Staffing requirements</a>
       <a href="nurse-availability.html" class="nav-item">Nurse availability</a>
-       <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
+
+      <!-- <a href="nurse-portal.html" class="nav-item">Nurse portal</a> -->
 
       <div class="nav-label">SCHEDULING</div>
 
@@ -382,17 +463,14 @@
 
       <div class="nav-label">ADMINISTRATION</div>
 
-     <a href="reports.html" class="nav-item">Reports</a>
-         <a href="notifications.html" class="nav-item">Notifications</a>
+      <a href="reports.html" class="nav-item">Reports</a>
+      <a href="notifications.html" class="nav-item">Notifications</a>
       <a href="subscription-billing.html" class="nav-item">Subscription & billing</a>
     </nav>
-    <div class="sidebar-bottom">
-      NurseRoster<br>
-      Healthcare workforce management
-    </div>
+
   </aside>
 
-  <main class="main-area">
+  <main class="main">
 
     <header class="topbar">
       <div class="topbar-title">Shift management</div>
@@ -561,7 +639,9 @@
         error: userError
       } = await supabaseClient.auth.getUser();
 
-      if (userError || !user) {
+      if (userError) throw userError;
+
+      if (!user) {
         window.location.href = "login.html";
         return;
       }
@@ -870,4 +950,4 @@
 </script>
 
 </body>
-</html>
+
