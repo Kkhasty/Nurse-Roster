@@ -881,7 +881,7 @@
 
     const { data, error } = await supabaseClient
       .from("nurses")
-      .select("id, full_name, staff_id")
+      .select("id, full_name, staff_id, profile_id")
       .eq("facility_id", currentFacilityId)
       .in("id", nurseIds);
 
@@ -1105,13 +1105,54 @@
       const decisionText =
         selectedDecision === "approved" ? "approved" : "rejected";
 
+      // Send an in-app notification to the nurse after the leave decision is saved.
+      let notificationWarning = "";
+      const nurseUserId = application.nurse?.profile_id;
+
+      if (nurseUserId) {
+        const leaveType = formatLeaveType(application.leave_type);
+        const startDate = formatDate(application.start_date);
+        const endDate = formatDate(application.end_date);
+        const decisionLabel =
+          selectedDecision === "approved" ? "approved" : "rejected";
+
+        const notificationMessage =
+          `Your ${leaveType} leave request from ${startDate} to ${endDate} has been ${decisionLabel}.` +
+          (reviewNotes ? ` Administrator's note: ${reviewNotes}` : "");
+
+        const { error: notificationError } = await supabaseClient
+          .from("notifications")
+          .insert({
+            facility_id: currentFacilityId,
+            user_id: nurseUserId,
+            title: `Leave request ${decisionLabel}`,
+            message: notificationMessage,
+            notification_type: "leave",
+            is_read: false
+          });
+
+        if (notificationError) {
+          console.error("Leave decision saved, but notification failed:", notificationError);
+          notificationWarning =
+            " However, the nurse notification could not be sent: " +
+            notificationError.message;
+        }
+      } else {
+        console.error(
+          "Leave decision saved, but no nurse profile_id was found for:",
+          application.nurse_id
+        );
+        notificationWarning =
+          " However, the nurse's linked user account could not be found, so no notification was sent.";
+      }
+
       closeReviewModal();
 
       await loadLeaveApplications();
 
       showMessage(
-        "Leave application " + decisionText + " successfully.",
-        "success"
+        "Leave application " + decisionText + " successfully." + notificationWarning,
+        notificationWarning ? "error" : "success"
       );
 
     } catch (error) {
